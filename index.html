@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>النظام السحابي للتحليل المالي | سينا كلينك</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
+    .tab-btn.active { background-color: #0f172a; color: #fff; border-color: #0f172a; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .tab-panel { display: block !important; margin-bottom: 24px; }
+      .card-print { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-900 text-emerald-400 text-2xl font-extrabold mb-3">SC</div>
+        <h1 class="text-2xl font-extrabold text-slate-800">التحليل المالي السحابي</h1>
+        <p class="text-sm text-slate-500 mt-1">مستشفى سيناكلينك — دخول آمن عبر Supabase</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label>
+          <input id="loginEmail" type="email" required placeholder="admin@sinaiclinic.com" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div id="loginError" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5 text-center"></div>
+        <button id="loginBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">
+          تسجيل الدخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP ================= -->
+  <div id="appScreen" class="hidden">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-lg no-print">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight">النظام السحابي للتحليل المالي <span class="text-emerald-400">| سينا كلينك</span></h1>
+          <p class="text-slate-300 text-xs">متصل بقاعدة بيانات Supabase — قوائم الدخل (301/302/401) والميزانية والتدفقات</p>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <span id="userBadge" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg"></span>
+          <button onclick="exportAllToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">تصدير Excel</button>
+          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">طباعة</button>
+          <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap gap-2">
+        <button onclick="switchTab('tab-income', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 transition">1. الأداء الشهري والانحرافات</button>
+        <button onclick="switchTab('tab-upload', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">2. رفع الملفات وحفظها سحابياً</button>
+        <button onclick="switchTab('tab-budget', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">3. محاكي موازنة العام القادم</button>
+      </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+      <!-- Global Status Message -->
+      <div id="statusToast" class="hidden rounded-xl p-3 text-sm font-bold text-center shadow-sm"></div>
+
+      <!-- ================= TAB 1: MONTHLY DASHBOARD ================= -->
+      <div id="tab-income" class="tab-panel active space-y-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 no-print">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">الشهر محل التحليل</label>
+              <select id="activeMonthSel" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold bg-slate-50" onchange="renderMonthlyDashboard()"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">المقارنة مقابل</label>
+              <select id="compareModeSel" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold bg-slate-50" onchange="renderMonthlyDashboard()">
+                <option value="prev">الشهر السابق</option>
+                <option value="avg">متوسط جميع الشهور المحفوظة</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-700 mb-1">حد الانحراف (%)</label>
+              <input id="thresholdInput" type="number" value="10" min="1" max="100" class="w-20 text-center border border-amber-300 rounded-lg px-2 py-1.5 text-sm font-bold bg-amber-50" onchange="renderMonthlyDashboard()" />
+            </div>
+          </div>
+          <button onclick="fetchAllFromSupabase()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">تحديث البيانات من السحابة ↻</button>
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+          <div class="text-4xl mb-2">📂</div>
+          <h3 class="text-lg font-bold text-slate-700">لا توجد قوائم دخل محفوظة بعد</h3>
+          <p class="text-sm text-slate-500 mt-1">انتقل إلى تبويب <strong>"2. رفع الملفات وحفظها سحابياً"</strong> لرفع أول قائمة دخل شهرية.</p>
+        </div>
+
+        <div id="dashboardContent" class="space-y-6">
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="monthlyKpis"></section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+              <h3 class="text-base font-bold text-slate-800 mb-3">الاتجاه الشهري للإيرادات والمصروفات وصافي الربح</h3>
+              <div class="relative h-72"><canvas id="trendChart"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+              <h3 class="text-base font-bold text-slate-800 mb-3">أعلى الانحرافات المؤثرة المتجاوزة للحد (ج.م)</h3>
+              <div class="relative h-72"><canvas id="varianceChart"></canvas></div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+            <h3 class="text-base font-bold text-slate-800 mb-3">التنبيهات والتوصيات الدورية للشهر المحدد</h3>
+            <div id="monthlyAdvice" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+          </section>
+
+          <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4 no-print">
+              <h3 class="text-base font-bold text-slate-800">تفصيل بنود قائمة الدخل (301 / 302 / 401)</h3>
+              <div class="flex flex-wrap gap-2">
+                <select id="groupFilter" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold" onchange="renderMonthlyTable()">
+                  <option value="all">كل المجموعات</option>
+                  <option value="301">301 - م. عمومية</option>
+                  <option value="302">302 - م. تشغيل</option>
+                  <option value="401">401 - إيرادات</option>
+                </select>
+                <select id="alertFilter" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold" onchange="renderMonthlyTable()">
+                  <option value="all">كل البنود</option>
+                  <option value="over">فوق حد الانحراف فقط</option>
+                  <option value="danger">الحرجة فقط (🔴)</option>
+                </select>
+                <input id="searchInput" type="text" placeholder="بحث بالاسم أو الرقم..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm" oninput="renderMonthlyTable()" />
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                    <th class="p-3">رقم الحساب</th>
+                    <th class="p-3">البند</th>
+                    <th class="p-3">المجموعة</th>
+                    <th class="p-3">القيمة الحالية</th>
+                    <th class="p-3">قيمة المقارنة</th>
+                    <th class="p-3">الفرق (ج.م)</th>
+                    <th class="p-3">النسبة</th>
+                    <th class="p-3">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: CLOUD UPLOAD ================= -->
+      <div id="tab-upload" class="tab-panel space-y-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h2 class="text-lg font-bold text-slate-800 mb-1">رفع قائمة دخل شهرية وحفظها في Supabase</h2>
+          <p class="text-xs text-slate-500 mb-5">يدعم الملفات الصادرة من نظام دي إم إس العالمية (Excel/CSV) ويقرأ أرقام الحسابات (301 / 302 / 401) والأقواس المحاسبية تلقائياً.</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">رمز الشهر (YYYY-MM)</label>
+              <input id="uploadPeriodKey" type="month" value="2026-09" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض (مثال: سبتمبر 2026)</label>
+              <input id="uploadPeriodLabel" type="text" placeholder="سبتمبر 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ملف Excel / CSV</label>
+              <input id="uploadIncomeFile" type="file" accept=".xlsx,.xls,.csv" class="w-full text-sm border border-slate-300 rounded-xl p-1.5 bg-slate-50" />
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button id="saveCloudBtn" onclick="uploadAndSaveIncomeStatement()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition">
+              قراءة الملف وحفظه في السحابة ☁️
+            </button>
+          </div>
+        </section>
+
+        <!-- Saved Periods List -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="text-base font-bold text-slate-800 mb-3">الفترات المحفوظة حالياً في قاعدة البيانات</h3>
+          <div id="savedPeriodsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </section>
+      </div>
+
+      <!-- ================= TAB 3: BUDGET SIMULATOR ================= -->
+      <div id="tab-budget" class="tab-panel space-y-6">
+        <section class="bg-white rounded-2xl border p-6 shadow-sm card-print">
+          <h3 class="text-lg font-bold text-slate-800 mb-1">محاكي موازنة العام القادم</h3>
+          <p class="text-xs text-slate-500 mb-4">يُحسب تلقائياً بناءً على متوسط جميع الشهور المحفوظة في Supabase مضروباً في 12 شهراً.</p>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-5 no-print">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">نمو الإيرادات (401) %</label>
+              <input id="simRevPct" type="number" value="15" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">تغير المصروفات العمومية (301) %</label>
+              <input id="simExp301Pct" type="number" value="5" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">تغير مصروفات التشغيل (302) %</label>
+              <input id="simExp302Pct" type="number" value="8" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" />
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-center flex flex-col justify-center">
+              <div class="text-xs text-emerald-700 font-bold">هامش الربح المتوقع</div>
+              <div id="simMargin" class="text-xl font-extrabold text-emerald-800">0%</div>
+            </div>
+          </div>
+          <div id="budgetSimOutput" class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center"></div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // ================= SUPABASE CONFIG =================
+    const SUPABASE_URL = 'https://zrufzybbgkmmfjesofnf.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpydWZ6eWJiZ2ttbWZqZXNvZm5mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NzUzMzUsImV4cCI6MjExMzI1MTMzNX0.d3arEmUuwqifGJ7YVRatQqSGMpFI2VK-DyZqVFKvSWc';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let monthsDB = {};
+    let currentMerged = [];
+    let charts = {};
+
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const parseNum = (v) => {
+      if (v === null || v === undefined || v === '') return 0;
+      if (typeof v === 'number') return Math.abs(v);
+      const n = parseFloat(String(v).replace(/,/g, '').replace(/\s/g, '').replace(/[()]/g, ''));
+      return isNaN(n) ? 0 : Math.abs(n);
+    };
+    const getGroup = (c) => String(c).startsWith('301') ? '301' : String(c).startsWith('302') ? '302' : String(c).startsWith('401') ? '401' : 'other';
+    const getGroupName = (g) => g === '301' ? 'م. عمومية' : g === '302' ? 'م. تشغيل' : g === '401' ? 'إيرادات' : 'أخرى';
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('statusToast');
+      t.className = `rounded-xl p-3 text-sm font-bold text-center shadow-sm ${type === 'error' ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}`;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 5000);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      if (id === 'tab-budget') renderBudgetSim();
+    }
+
+    // ================= AUTH =================
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        document.getElementById('userBadge').textContent = session.user.email;
+        await fetchAllFromSupabase();
+      } else {
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('appScreen').classList.add('hidden');
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errBox.classList.add('hidden');
+      btn.textContent = 'جاري الدخول...';
+      btn.disabled = true;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.textContent = 'تسجيل الدخول';
+      btn.disabled = false;
+
+      if (error) {
+        errBox.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور.';
+        errBox.classList.remove('hidden');
+      } else {
+        checkSession();
+      }
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      checkSession();
+    }
+
+    // ================= SUPABASE DATA FETCH =================
+    async function fetchAllFromSupabase() {
+      const { data: periods, error: pErr } = await sb.from('financial_periods').select('*').order('period_key', { ascending: true });
+      if (pErr) { showToast('خطأ في جلب الفترات: ' + pErr.message, 'error'); return; }
+
+      monthsDB = {};
+      if (!periods || periods.length === 0) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        document.getElementById('dashboardContent').classList.add('hidden');
+        renderSavedPeriodsList([]);
+        return;
+      }
+
+      const { data: items, error: iErr } = await sb.from('income_statement_items').select('*');
+      if (iErr) { showToast('خطأ في جلب البنود: ' + iErr.message, 'error'); return; }
+
+      periods.forEach(p => {
+        monthsDB[p.period_key] = { id: p.id, label: p.period_label, items: [] };
+      });
+      (items || []).forEach(it => {
+        const p = periods.find(x => x.id === it.period_id);
+        if (p && monthsDB[p.period_key]) {
+          monthsDB[p.period_key].items.push({
+            code: it.account_code,
+            name: it.account_name,
+            amount: Number(it.amount)
+          });
+        }
+      });
+
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('dashboardContent').classList.remove('hidden');
+      populateMonthSelect();
+      renderSavedPeriodsList(periods);
+      renderMonthlyDashboard();
+    }
+
+    function renderSavedPeriodsList(periods) {
+      const box = document.getElementById('savedPeriodsList');
+      if (!periods.length) {
+        box.innerHTML = '<p class="text-sm text-slate-500">لا توجد فترات محفوظة حتى الآن.</p>';
+        return;
+      }
+      box.innerHTML = periods.map(p => `
+        <div class="border border-slate-200 rounded-xl p-3 flex justify-between items-center bg-slate-50">
+          <div>
+            <div class="font-bold text-slate-800">${p.period_label}</div>
+            <div class="text-xs text-slate-500 font-mono">${p.period_key}</div>
+          </div>
+          <button onclick="deletePeriod('${p.id}', '${p.period_label}')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2.5 py-1 rounded-lg font-bold">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    async function deletePeriod(id, label) {
+      if (!confirm(`هل أنت متأكد من حذف بيانات "${label}" نهائياً من قاعدة البيانات؟`)) return;
+      const { error } = await sb.from('financial_periods').delete().eq('id', id);
+      if (error) showToast('خطأ في الحذف: ' + error.message, 'error');
+      else { showToast('تم حذف الفترة بنجاح.'); await fetchAllFromSupabase(); }
+    }
+
+    // ================= EXCEL UPLOAD TO SUPABASE =================
+    async function uploadAndSaveIncomeStatement() {
+      const periodKey = document.getElementById('uploadPeriodKey').value.trim();
+      const periodLabel = document.getElementById('uploadPeriodLabel').value.trim() || periodKey;
+      const file = document.getElementById('uploadIncomeFile').files[0];
+
+      if (!periodKey || !file) { showToast('يرجى تحديد الشهر واختيار ملف Excel أولاً.', 'error'); return; }
+
+      const btn = document.getElementById('saveCloudBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري القراءة والحفظ...';
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          const parsed = [];
+          const seen = new Set();
+
+          rows.forEach(r => {
+            let ci = r.findIndex(c => /^(301|302|401)\d{6,}$/.test(String(c).trim()));
+            if (ci !== -1) {
+              const code = String(r[ci]).trim();
+              if (seen.has(code)) return;
+              let name = '', amount = 0;
+              for (let j = 0; j < r.length; j++) {
+                if (j === ci) continue;
+                if (!name && typeof r[j] === 'string' && r[j].trim().length > 2 && !/^[\d,().-]+$/.test(r[j].trim())) name = r[j].trim();
+                else if (amount === 0) { const n = parseNum(r[j]); if (n > 0) amount = n; }
+              }
+              if (name && amount > 0) {
+                seen.add(code);
+                parsed.push({ account_code: code, account_name: name, account_group: getGroup(code), amount });
+              }
+            }
+          });
+
+          if (parsed.length === 0) {
+            showToast('لم يتم العثور على بنود تبدأ بـ 301 أو 302 أو 401 في الملف.', 'error');
+            btn.disabled = false; btn.textContent = 'قراءة الملف وحفظه في السحابة ☁️';
+            return;
+          }
+
+          // 1. Upsert period
+          const { data: periodRow, error: pErr } = await sb
+            .from('financial_periods')
+            .upsert({ period_key: periodKey, period_label: periodLabel, period_type: 'monthly' }, { onConflict: 'period_key' })
+            .select()
+            .single();
+          if (pErr) throw pErr;
+
+          // 2. Delete old items for this period to avoid stale entries
+          await sb.from('income_statement_items').delete().eq('period_id', periodRow.id);
+
+          // 3. Insert new items
+          const payload = parsed.map(it => ({ ...it, period_id: periodRow.id }));
+          const { error: iErr } = await sb.from('income_statement_items').insert(payload);
+          if (iErr) throw iErr;
+
+          showToast(`تم حفظ "${periodLabel}" بنجاح (${parsed.length} بند) في Supabase ✅`);
+          document.getElementById('uploadIncomeFile').value = '';
+          await fetchAllFromSupabase();
+        } catch (err) {
+          showToast('حدث خطأ أثناء الحفظ: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'قراءة الملف وحفظه في السحابة ☁️';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ================= DASHBOARD RENDERING =================
+    function populateMonthSelect() {
+      const sel = document.getElementById('activeMonthSel');
+      const keys = Object.keys(monthsDB).sort();
+      sel.innerHTML = keys.map(k => `<option value="${k}">${monthsDB[k].label}</option>`).join('');
+      if (keys.length) sel.value = keys[keys.length - 1];
+    }
+
+    function getMonthTotals(key) {
+      const sums = { g301: 0, g302: 0, g401: 0 };
+      (monthsDB[key]?.items || []).forEach(i => {
+        const g = getGroup(i.code);
+        if (g === '301') sums.g301 += i.amount;
+        if (g === '302') sums.g302 += i.amount;
+        if (g === '401') sums.g401 += i.amount;
+      });
+      sums.net = sums.g401 - (sums.g301 + sums.g302);
+      return sums;
+    }
+
+    function renderMonthlyDashboard() {
+      const keys = Object.keys(monthsDB).sort();
+      if (!keys.length) return;
+      const activeKey = document.getElementById('activeMonthSel').value || keys[keys.length - 1];
+      const mode = document.getElementById('compareModeSel').value;
+      const threshold = parseFloat(document.getElementById('thresholdInput').value) || 10;
+      const idx = keys.indexOf(activeKey);
+      const prevKey = idx > 0 ? keys[idx - 1] : activeKey;
+
+      const map = new Map();
+      monthsDB[activeKey].items.forEach(i => map.set(i.code, { code: i.code, name: i.name, group: getGroup(i.code), curr: i.amount, comp: 0 }));
+
+      if (mode === 'prev') {
+        monthsDB[prevKey].items.forEach(i => {
+          if (map.has(i.code)) map.get(i.code).comp = i.amount;
+          else map.set(i.code, { code: i.code, name: i.name, group: getGroup(i.code), curr: 0, comp: i.amount });
+        });
+      } else {
+        const totalsByCode = new Map();
+        keys.forEach(k => monthsDB[k].items.forEach(i => totalsByCode.set(i.code, (totalsByCode.get(i.code) || 0) + i.amount)));
+        totalsByCode.forEach((sum, code) => {
+          if (map.has(code)) map.get(code).comp = sum / keys.length;
+        });
+      }
+
+      currentMerged = Array.from(map.values()).map(r => {
+        const diff = r.curr - r.comp;
+        const pct = r.comp > 0 ? (diff / r.comp) * 100 : (r.curr > 0 ? 100 : 0);
+        const isOver = Math.abs(pct) >= threshold;
+        let status = 'normal';
+        if (isOver) status = r.group === '401' ? (diff < 0 ? 'danger' : 'opportunity') : (diff > 0 ? 'danger' : 'opportunity');
+        return { ...r, diff, pct, isOver, status };
+      }).sort((a, b) => a.code.localeCompare(b.code));
+
+      const cT = getMonthTotals(activeKey);
+      const compLabel = mode === 'prev' ? monthsDB[prevKey].label : 'متوسط الشهور';
+      let pT = { g301: 0, g302: 0, g401: 0, net: 0 };
+      if (mode === 'prev') pT = getMonthTotals(prevKey);
+      else {
+        keys.forEach(k => { const t = getMonthTotals(k); pT.g301 += t.g301; pT.g302 += t.g302; pT.g401 += t.g401; pT.net += t.net; });
+        pT.g301 /= keys.length; pT.g302 /= keys.length; pT.g401 /= keys.length; pT.net /= keys.length;
+      }
+
+      const card = (title, c, p, goodUp) => {
+        const d = c - p, pct = p > 0 ? (d / p) * 100 : 0;
+        const good = goodUp ? d >= 0 : d <= 0;
+        return `<div class="bg-white rounded-2xl border p-4 shadow-sm card-print">
+          <div class="text-xs font-bold text-slate-500">${title}</div>
+          <div class="text-2xl font-extrabold text-slate-800 mt-1">${fmt(c)}</div>
+          <div class="flex justify-between text-xs mt-2"><span class="text-slate-500">${compLabel}: ${fmt(p)}</span><span class="font-bold ${good ? 'text-emerald-600' : 'text-red-600'}">${d >= 0 ? '▲' : '▼'} ${pct.toFixed(1)}%</span></div>
+        </div>`;
+      };
+      document.getElementById('monthlyKpis').innerHTML =
+        card('401 - إجمالي الإيرادات', cT.g401, pT.g401, true) +
+        card('301 - المصروفات العمومية', cT.g301, pT.g301, false) +
+        card('302 - مصروفات التشغيل', cT.g302, pT.g302, false) +
+        card('صافي الربح', cT.net, pT.net, true);
+
+      if (charts.trend) charts.trend.destroy();
+      charts.trend = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: keys.map(k => monthsDB[k].label),
+          datasets: [
+            { label: 'الإيرادات (401)', data: keys.map(k => getMonthTotals(k).g401), borderColor: '#059669', tension: 0.3, borderWidth: 3 },
+            { label: 'م. عمومية (301)', data: keys.map(k => getMonthTotals(k).g301), borderColor: '#64748b', tension: 0.3, borderWidth: 2 },
+            { label: 'م. تشغيل (302)', data: keys.map(k => getMonthTotals(k).g302), borderColor: '#dc2626', tension: 0.3, borderWidth: 2 },
+            { label: 'صافي الربح', data: keys.map(k => getMonthTotals(k).net), borderColor: '#2563eb', tension: 0.3, borderWidth: 3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const topV = currentMerged.filter(r => r.isOver).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 7);
+      if (charts.var) charts.var.destroy();
+      charts.var = new Chart(document.getElementById('varianceChart'), {
+        type: 'bar',
+        data: {
+          labels: topV.map(r => r.name.slice(0, 22)),
+          datasets: [{ data: topV.map(r => Math.round(r.diff)), backgroundColor: topV.map(r => r.status === 'danger' ? '#dc2626' : '#10b981'), borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const dangers = currentMerged.filter(r => r.status === 'danger').sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+      const opps = currentMerged.filter(r => r.status === 'opportunity').sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+      document.getElementById('monthlyAdvice').innerHTML =
+        (dangers.length ? `<div class="bg-red-50 border border-red-200 rounded-xl p-3"><div class="font-bold text-red-800">🔴 تنبيهات حرجة (${dangers.length} بند فوق ${threshold}%)</div><p class="text-red-700 mt-1">أكبر انحراف مؤثر: <strong>${dangers[0].name}</strong> (${dangers[0].pct.toFixed(1)}% / فرق ${fmt(dangers[0].diff)} ج.م).</p></div>` : `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-800 font-bold">✅ لا توجد انحرافات حرجة فوق ${threshold}%</div>`) +
+        (opps.length ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="font-bold text-emerald-800">🟢 فرص ونمو (${opps.length} بند فوق ${threshold}%)</div><p class="text-emerald-700 mt-1">أبرز تحسن: <strong>${opps[0].name}</strong> (${opps[0].pct.toFixed(1)}% / فرق ${fmt(opps[0].diff)} ج.م).</p></div>` : '');
+
+      renderMonthlyTable();
+      renderBudgetSim();
+    }
+
+    function renderMonthlyTable() {
+      const grp = document.getElementById('groupFilter').value;
+      const alt = document.getElementById('alertFilter').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const rows = currentMerged.filter(r => {
+        if (grp !== 'all' && r.group !== grp) return false;
+        if (alt === 'over' && !r.isOver) return false;
+        if (alt === 'danger' && r.status !== 'danger') return false;
+        if (q && !r.name.toLowerCase().includes(q) && !r.code.includes(q)) return false;
+        return true;
+      });
+      document.getElementById('monthlyTableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs text-slate-500">${r.code}</td>
+          <td class="p-3 font-semibold">${r.name}</td>
+          <td class="p-3 text-xs font-bold text-slate-600">${getGroupName(r.group)}</td>
+          <td class="p-3 font-bold">${fmt(r.curr)}</td>
+          <td class="p-3 text-slate-600">${fmt(r.comp)}</td>
+          <td class="p-3 font-semibold">${fmt(r.diff)}</td>
+          <td class="p-3 font-bold ${r.status === 'danger' ? 'text-red-600' : (r.status === 'opportunity' ? 'text-emerald-600' : '')}">${r.pct.toFixed(1)}%</td>
+          <td class="p-3">${r.status === 'danger' ? '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 حرج</span>' : r.status === 'opportunity' ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">طبيعي</span>'}</td>
+        </tr>`).join('');
+    }
+
+    function renderBudgetSim() {
+      const keys = Object.keys(monthsDB);
+      if (!keys.length) return;
+      let avgR = 0, avg301 = 0, avg302 = 0;
+      keys.forEach(k => { const t = getMonthTotals(k); avgR += t.g401; avg301 += t.g301; avg302 += t.g302; });
+      avgR /= keys.length; avg301 /= keys.length; avg302 /= keys.length;
+
+      const rP = (parseFloat(document.getElementById('simRevPct').value) || 0) / 100;
+      const e1P = (parseFloat(document.getElementById('simExp301Pct').value) || 0) / 100;
+      const e2P = (parseFloat(document.getElementById('simExp302Pct').value) || 0) / 100;
+
+      const yR = avgR * 12 * (1 + rP);
+      const y301 = avg301 * 12 * (1 + e1P);
+      const y302 = avg302 * 12 * (1 + e2P);
+      const yNet = yR - (y301 + y302);
+      document.getElementById('simMargin').textContent = `${(yR > 0 ? (yNet / yR) * 100 : 0).toFixed(1)}%`;
+      document.getElementById('budgetSimOutput').innerHTML = `
+        <div class="bg-slate-50 border rounded-xl p-3"><div class="text-xs text-slate-500 font-bold">إيرادات متوقعة (سنوي)</div><div class="text-lg font-extrabold">${fmt(yR)}</div></div>
+        <div class="bg-slate-50 border rounded-xl p-3"><div class="text-xs text-slate-500 font-bold">عمومية متوقعة (301)</div><div class="text-lg font-extrabold">${fmt(y301)}</div></div>
+        <div class="bg-slate-50 border rounded-xl p-3"><div class="text-xs text-slate-500 font-bold">تشغيل متوقعة (302)</div><div class="text-lg font-extrabold">${fmt(y302)}</div></div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><div class="text-xs text-blue-700 font-bold">صافي ربح متوقع (سنوي)</div><div class="text-lg font-extrabold text-blue-900">${fmt(yNet)}</div></div>
+      `;
+    }
+
+    function exportAllToExcel() {
+      if (!currentMerged.length) { showToast('لا توجد بيانات لتصديرها.', 'error'); return; }
+      const ws = XLSX.utils.json_to_sheet(currentMerged.map(r => ({
+        'رقم الحساب': r.code, 'الوصف': r.name, 'المجموعة': getGroupName(r.group),
+        'الحالي': r.curr, 'المقارنة': r.comp, 'الفرق': r.diff, 'النسبة %': +r.pct.toFixed(2)
+      })));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'تحليل الانحرافات');
+      XLSX.writeFile(wb, 'SinaiClinic_Financial_Cloud_Report.xlsx');
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
