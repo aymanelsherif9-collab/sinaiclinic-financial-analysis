@@ -15,16 +15,100 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .print-only { display: none; }
+
     @media print {
-      @page { size: A4 landscape; margin: 10mm; }
-      .no-print { display: none !important; }
+      @page {
+        size: A4 landscape;
+        margin: 8mm 10mm 12mm 10mm;
+      }
+      html, body {
+        background: #fff !important;
+        color: #0f172a !important;
+        font-size: 10px !important;
+        line-height: 1.35 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print, header, nav { display: none !important; }
       .print-only { display: block !important; }
-      body { background: #fff !important; font-size: 11px; }
+
+      main {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
       .tab-panel { display: none !important; }
       .tab-panel.active { display: block !important; }
-      .card-print { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; margin-bottom: 10px; }
-      header { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      input.note-input, input.budget-input { border: none !important; background: transparent !important; padding: 0 !important; }
+
+      /* منع قص البطاقات أو الرسوم البيانية بين صفحتين */
+      .card-print, section, .bg-white.rounded-2xl {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 10px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      /* ضبط ارتفاع الرسوم البيانية عند الطباعة */
+      canvas {
+        max-height: 210px !important;
+        width: 100% !important;
+      }
+      .relative.h-72, .relative.h-80, .relative.h-64 {
+        height: 210px !important;
+      }
+
+      /* تكرار رأس الجدول في كل صفحة جديدة ومنع انقسام الصفوف */
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 9.5px !important;
+        page-break-inside: auto !important;
+      }
+      thead {
+        display: table-header-group !important;
+      }
+      tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      th, td {
+        padding: 4px 6px !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      th {
+        background-color: #f1f5f9 !important;
+        font-weight: 800 !important;
+      }
+
+      /* إزالة أشرطة التمرير في الجداول عند الطباعة */
+      .overflow-x-auto {
+        overflow: visible !important;
+      }
+
+      /* تنظيف حقول الملاحظات والموازنة في الورقة المطبوعة */
+      input.note-input, input.budget-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        font-size: 9px !important;
+        width: auto !important;
+      }
+
+      /* تثبيت التوقيعات دون انفصالها */
+      footer.print-only {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        margin-top: 14px !important;
+        padding-top: 10px !important;
+        border-top: 2px solid #0f172a !important;
+      }
     }
   </style>
 </head>
@@ -495,7 +579,13 @@
       document.getElementById('printReportTitle').textContent = activeBtn ? activeBtn.textContent.trim() : 'تقرير التحليل المالي';
       document.getElementById('printDateTime').textContent = new Date().toLocaleString('ar-EG');
       document.getElementById('printUserEmail').textContent = document.getElementById('userBadge').textContent || '-';
-      window.print();
+
+      // إعادة ضبط حجم الرسوم البيانية لتناسب عرض ورقة A4 Landscape
+      Object.values(charts).forEach(ch => { if (ch && typeof ch.resize === 'function') ch.resize(); });
+
+      setTimeout(() => {
+        window.print();
+      }, 250);
     }
 
     function saveReviewerNote(code, val) {
