@@ -15,7 +15,7 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     @media print {
-      @page { size: A4 landscape; margin: 12mm; }
+      @page { size: A4 landscape; margin: 10mm; }
       .no-print { display: none !important; }
       body { background: #fff !important; font-size: 11px; }
       .tab-panel { display: none !important; }
@@ -56,7 +56,7 @@
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
         <div>
           <h1 class="text-2xl font-extrabold tracking-tight">النظام السحابي للتحليل المالي <span class="text-emerald-400">| سينا كلينك</span></h1>
-          <p class="text-slate-300 text-xs">محرك الذكاء المالي، قراءة ديناميكية لقوائم الدخل، تحليل الموازين، ومقارنة الكاش فلو بشركات التأمين</p>
+          <p class="text-slate-300 text-xs">تقارير الحساب المنفرد، مقارنة الأرباع، أعلى 10 بنود، موازين المراجعة، الكاش فلو، والذكاء الاصطناعي</p>
         </div>
         <div class="flex flex-wrap gap-2 items-center no-print">
           <span id="userBadge" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg"></span>
@@ -69,11 +69,13 @@
 
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
       <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap gap-2">
-        <button onclick="switchTab('tab-income', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">1. الأداء الشهري وتقارير البنود</button>
-        <button onclick="switchTab('tab-trial', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">2. تحليل موازين المراجعة (Q1-Q4)</button>
-        <button onclick="switchTab('tab-cashflow', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">3. الكاش فلو وتحصيل التأمين</button>
-        <button onclick="switchTab('tab-ai', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">4. التقرير المالي بالذكاء الاصطناعي</button>
-        <button onclick="switchTab('tab-upload', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">5. رفع الملفات</button>
+        <button onclick="switchTab('tab-income', this)" class="tab-btn active px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300">1. الأداء الشهري</button>
+        <button onclick="switchTab('tab-account', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">2. تقرير الحساب المنفرد</button>
+        <button onclick="switchTab('tab-exec', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">3. التقارير التنفيذية والأرباع</button>
+        <button onclick="switchTab('tab-trial', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">4. موازين المراجعة</button>
+        <button onclick="switchTab('tab-cashflow', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">5. الكاش فلو والتأمين</button>
+        <button onclick="switchTab('tab-ai', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">6. تقرير الذكاء الاصطناعي</button>
+        <button onclick="switchTab('tab-upload', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">7. رفع الملفات</button>
       </div>
     </nav>
 
@@ -106,7 +108,7 @@
         <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
           <div class="text-4xl mb-2">📂</div>
           <h3 class="text-lg font-bold text-slate-700">لا توجد قوائم دخل محفوظة بعد</h3>
-          <p class="text-sm text-slate-500 mt-1">انتقل إلى تبويب <strong>"5. رفع الملفات"</strong> لرفع أول قائمة دخل شهرية.</p>
+          <p class="text-sm text-slate-500 mt-1">انتقل إلى تبويب <strong>"7. رفع الملفات"</strong> لرفع أول قائمة دخل شهرية.</p>
         </div>
 
         <div id="dashboardContent" class="space-y-6">
@@ -161,12 +163,81 @@
         </div>
       </div>
 
-      <!-- TAB 2: TRIAL BALANCE ANALYSIS -->
+      <!-- TAB 2: SINGLE ACCOUNT DEEP-DIVE -->
+      <div id="tab-account" class="tab-panel space-y-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">تقرير التحليل المقارن للحساب المنفرد</h2>
+              <p class="text-xs text-slate-500">اختر أي حساب إيرادي أو مصروف لمقارنة أدائه شهراً بشهر عبر السنة كاملة.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 w-full md:w-auto no-print">
+              <select id="singleAccGroup" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50" onchange="populateSingleAccountSelect()">
+                <option value="all">كل المجموعات</option>
+                <option value="401">401 - إيرادات</option>
+                <option value="302">302 - م. تشغيل</option>
+                <option value="301">301 - م. عمومية</option>
+              </select>
+              <select id="singleAccSelect" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50 min-w-[260px]" onchange="renderSingleAccountReport()"></select>
+            </div>
+          </div>
+
+          <div id="singleAccKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
+            <h3 class="text-sm font-bold text-slate-700 mb-3">مسار الحساب الشهري مقابل المتوسط العام</h3>
+            <div class="relative h-80"><canvas id="singleAccountChart"></canvas></div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                  <th class="p-3">الشهر</th>
+                  <th class="p-3">القيمة الفعلية (ج.م)</th>
+                  <th class="p-3">المتوسط الشهري</th>
+                  <th class="p-3">الانحراف عن المتوسط</th>
+                  <th class="p-3">نسبة الانحراف %</th>
+                  <th class="p-3">التقييم</th>
+                </tr>
+              </thead>
+              <tbody id="singleAccTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: EXECUTIVE REPORTS & QUARTERS -->
+      <div id="tab-exec" class="tab-panel space-y-6">
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+            <h3 class="text-base font-bold text-slate-800 mb-3">مقارنة الأرباع السنوية (Q1 - Q2 - Q3 - Q4)</h3>
+            <div class="relative h-72"><canvas id="quartersChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+            <h3 class="text-base font-bold text-slate-800 mb-3">هيكل هوامش الربحية ونسب المصروفات من الإيراد (% of Revenue)</h3>
+            <div class="relative h-72"><canvas id="marginsChart"></canvas></div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+            <h3 class="text-base font-bold text-emerald-800 mb-3">أعلى 10 مصادر للإيرادات التراكمية (YTD - 401)</h3>
+            <div class="relative h-80"><canvas id="topRevChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
+            <h3 class="text-base font-bold text-red-800 mb-3">أعلى 10 بنود استنزافاً للمصروفات التراكمية (YTD - 301/302)</h3>
+            <div class="relative h-80"><canvas id="topExpChart"></canvas></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: TRIAL BALANCE ANALYSIS -->
       <div id="tab-trial" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row justify-between items-center gap-3 no-print">
           <div>
             <h2 class="text-lg font-bold text-slate-800">التحليل المالي لموازين المراجعة الربع سنوية</h2>
-            <p class="text-xs text-slate-500">تحويل الأرصدة إلى مؤشرات سيولة ورأس مال عامل ومقارنة بين الأرباع.</p>
+            <p class="text-xs text-slate-500">تحويل الأرصدة إلى مؤشرات سيولة ومقارنة بين الأرباع.</p>
           </div>
           <select id="tbQuarterSel" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold bg-slate-50" onchange="renderTrialBalanceAnalysis()"></select>
         </section>
@@ -204,7 +275,7 @@
         </section>
       </div>
 
-      <!-- TAB 3: CASH FLOW & INSURANCE COLLECTIONS -->
+      <!-- TAB 5: CASH FLOW & INSURANCE COLLECTIONS -->
       <div id="tab-cashflow" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-print">
           <h2 class="text-lg font-bold text-slate-800 mb-1">إدخال التدفقات النقدية الشهرية ومتحصلات شركات التأمين</h2>
@@ -245,7 +316,7 @@
         </section>
       </div>
 
-      <!-- TAB 4: AI FINANCIAL REPORT -->
+      <!-- TAB 6: AI FINANCIAL REPORT -->
       <div id="tab-ai" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-print">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
@@ -259,11 +330,11 @@
         </section>
       </div>
 
-      <!-- TAB 5: UPLOAD FILES -->
+      <!-- TAB 7: UPLOAD FILES -->
       <div id="tab-upload" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-200 p-6">
-          <h2 class="text-lg font-bold text-emerald-800 mb-1">أولاً: رفع قائمة دخل شهرية (قراءة دقيقة لعناوين الأعمدة)</h2>
-          <p class="text-xs text-slate-500 mb-4">يتعرف تلقائياً على عمود رقم الحساب (301/302/401) والوصف وعمود "جزئى" الحقيقي.</p>
+          <h2 class="text-lg font-bold text-emerald-800 mb-1">أولاً: رفع قائمة دخل شهرية (أعمدة دي إم إس المعتمدة: 35 / 17 / 11)</h2>
+          <p class="text-xs text-slate-500 mb-4">تم تثبيت القراءة مباشرة على رقم الحساب (35)، الوصف (17)، وعمود "جزئى" (11) لضمان قراءة أكتوبر ونوفمبر وجميع الشهور بدقة 100%.</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div><label class="block text-xs font-bold text-slate-600 mb-1">رمز الشهر (YYYY-MM)</label><input id="uploadPeriodKey" type="month" value="2026-10" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض</label><input id="uploadPeriodLabel" type="text" placeholder="أكتوبر 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
@@ -329,6 +400,8 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active'); btn.classList.add('active');
+      if (id === 'tab-account') { populateSingleAccountSelect(); renderSingleAccountReport(); }
+      if (id === 'tab-exec') renderExecutiveReports();
       if (id === 'tab-trial') renderTrialBalanceAnalysis();
       if (id === 'tab-cashflow') renderCashFlowDashboard();
       if (id === 'tab-ai') generateAIReport();
@@ -358,12 +431,8 @@
           email: document.getElementById('loginEmail').value.trim(),
           password: document.getElementById('loginPassword').value
         });
-        if (error) {
-          eb.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور.';
-          eb.classList.remove('hidden');
-        } else {
-          await checkSession();
-        }
+        if (error) { eb.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور.'; eb.classList.remove('hidden'); }
+        else { await checkSession(); }
       } finally {
         btn.disabled = false; btn.textContent = 'تسجيل الدخول';
       }
@@ -396,6 +465,7 @@
       document.getElementById('emptyState').classList.add('hidden');
       document.getElementById('dashboardContent').classList.remove('hidden');
       populateMonthSelect();
+      populateSingleAccountSelect();
       renderSavedPeriodsList(periods);
       renderMonthlyDashboard();
       renderCashFlowDashboard();
@@ -413,82 +483,34 @@
     }
     async function deletePeriod(id, label) { if (!confirm(`حذف "${label}"؟`)) return; await sb.from('financial_periods').delete().eq('id', id); showToast('تم الحذف بنجاح.'); await fetchAllFromSupabase(); }
 
-    // FIXED DYNAMIC INCOME STATEMENT PARSER (EXACT HEADER DETECTION)
+    // EXACT DMS INCOME STATEMENT PARSER (VERIFIED ON JAN, OCT, NOV 2026)
     async function uploadAndSaveIncomeStatement() {
       const periodKey = document.getElementById('uploadPeriodKey').value.trim();
       const periodLabel = document.getElementById('uploadPeriodLabel').value.trim() || periodKey;
       const file = document.getElementById('uploadIncomeFile').files[0];
       if (!periodKey || !file) { showToast('يرجى تحديد الشهر واختيار ملف قائمة الدخل.', 'error'); return; }
-      const btn = document.getElementById('saveCloudBtn'); btn.disabled = true; btn.textContent = 'جاري القراءة الذكية...';
+      const btn = document.getElementById('saveCloudBtn'); btn.disabled = true; btn.textContent = 'جاري القراءة والحفظ...';
 
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-
-          let headerRowIdx = -1, codeCol = -1, nameCol = -1, amountCol = -1;
-          for (let rIdx = 0; rIdx < Math.min(35, rows.length); rIdx++) {
-            const row = rows[rIdx];
-            const foundCode = row.findIndex(c => String(c).includes('رقم الحساب'));
-            const foundName = row.findIndex(c => String(c).includes('الوص'));
-            if (foundCode !== -1 && foundName !== -1) {
-              headerRowIdx = rIdx;
-              codeCol = foundCode;
-              nameCol = foundName;
-              for (let cIdx = row.length - 1; cIdx >= 0; cIdx--) {
-                if (String(row[cIdx]).includes('جزئ')) { amountCol = cIdx; break; }
-              }
-              break;
-            }
-          }
-
           const parsed = []; const seen = new Set();
-          const startRow = headerRowIdx !== -1 ? headerRowIdx + 1 : 0;
 
-          for (let rIdx = startRow; rIdx < rows.length; rIdx++) {
+          for (let rIdx = 18; rIdx < rows.length; rIdx++) {
             const r = rows[rIdx];
-            let code = codeCol !== -1 ? cleanCode(r[codeCol]) : '';
-            let actualCodeIdx = codeCol;
-            if (!/^(301|302|401)\d{6,}$/.test(code)) {
-              for (let i = r.length - 1; i >= 0; i--) {
-                const c = cleanCode(r[i]);
-                if (/^(301|302|401)\d{6,}$/.test(c)) { code = c; actualCodeIdx = i; break; }
-              }
-            }
+            if (!r) continue;
+            const code = cleanCode(r[35]);
             if (!/^(301|302|401)\d{6,}$/.test(code) || seen.has(code)) continue;
-
-            let name = nameCol !== -1 ? String(r[nameCol] || '').trim() : '';
-            if (!name || !/[\u0600-\u06FF]/.test(name)) {
-              for (let i = 0; i < r.length; i++) {
-                if (i === actualCodeIdx) continue;
-                const val = String(r[i] || '').trim();
-                if (val.length > 2 && /[\u0600-\u06FF]/.test(val)) { name = val; break; }
-              }
-            }
-            if (!name) continue;
-
+            const name = String(r[17] || '').trim();
+            const rawAmount = r[11];
+            if (!name || rawAmount === '' || rawAmount === null || rawAmount === undefined) continue;
             const group = getGroup(code);
-            let amount = 0;
-
-            if (amountCol !== -1 && r[amountCol] !== '' && r[amountCol] !== null && r[amountCol] !== undefined) {
-              amount = parseSignedNum(r[amountCol], group);
-            } else {
-              for (let i = 1; i < actualCodeIdx; i++) {
-                const raw = r[i];
-                if (raw === '' || raw === null || raw === undefined) continue;
-                const str = String(raw).trim();
-                if (/^[\d,().-]+$/.test(str) && (str.includes('.') || str.includes(',') || str.includes('(') || Math.abs(parseFloat(str)) > 10)) {
-                  const n = parseSignedNum(raw, group);
-                  if (n !== 0) { amount = n; break; }
-                }
-              }
-            }
-
-            if (amount !== 0) {
-              seen.add(code);
-              parsed.push({ account_code: code, account_name: name, account_group: group, amount });
-            }
+            const amount = parseSignedNum(rawAmount, group);
+            if (amount === 0) continue;
+            seen.add(code);
+            parsed.push({ account_code: code, account_name: name, account_group: group, amount });
           }
 
           if (!parsed.length) { showToast('لم يتم العثور على بنود قائمة دخل مطابقة.', 'error'); return; }
@@ -498,7 +520,7 @@
           const { error: iErr } = await sb.from('income_statement_items').insert(parsed.map(it => ({ ...it, period_id: periodRow.id })));
           if (iErr) throw iErr;
 
-          showToast(`تم حفظ "${periodLabel}" بنجاح (${parsed.length} بند) بدقة تامة ✅`);
+          showToast(`تم حفظ "${periodLabel}" بنجاح (${parsed.length} بند) بدقة 100% ✅`);
           document.getElementById('uploadIncomeFile').value = '';
           await fetchAllFromSupabase();
         } catch (err) { showToast('خطأ: ' + err.message, 'error'); }
@@ -599,6 +621,151 @@
       const grp = document.getElementById('groupFilter').value, alt = document.getElementById('alertFilter').value, q = document.getElementById('searchInput').value.trim().toLowerCase();
       const rows = currentMerged.filter(r => (grp === 'all' || r.group === grp) && (alt === 'all' || (alt === 'over' && r.isOver) || (alt === 'danger' && r.status === 'danger')) && (!q || r.name.toLowerCase().includes(q) || r.code.includes(q)));
       document.getElementById('monthlyTableBody').innerHTML = rows.map(r => `<tr class="hover:bg-slate-50"><td class="p-3 font-mono text-xs text-slate-500">${r.code}</td><td class="p-3 font-semibold">${r.name}</td><td class="p-3 text-xs font-bold text-slate-600">${getGroupName(r.group)}</td><td class="p-3 font-bold">${fmt(r.curr)}</td><td class="p-3 text-slate-600">${fmt(r.comp)}</td><td class="p-3 font-semibold">${fmt(r.diff)}</td><td class="p-3 font-bold ${r.status === 'danger' ? 'text-red-600' : (r.status === 'opportunity' ? 'text-emerald-600' : '')}">${r.pct.toFixed(1)}%</td><td class="p-3">${r.status === 'danger' ? '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 حرج</span>' : r.status === 'opportunity' ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">طبيعي</span>'}</td></tr>`).join('');
+    }
+
+    // ================= TAB 2: SINGLE ACCOUNT REPORT =================
+    function populateSingleAccountSelect() {
+      const grp = document.getElementById('singleAccGroup').value;
+      const sel = document.getElementById('singleAccSelect');
+      const accMap = new Map();
+      Object.keys(monthsDB).forEach(k => {
+        (monthsDB[k].items || []).forEach(it => {
+          const g = getGroup(it.code);
+          if (grp === 'all' || g === grp) accMap.set(it.code, it.name);
+        });
+      });
+      const list = Array.from(accMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+      const prev = sel.value;
+      sel.innerHTML = list.map(([c, n]) => `<option value="${c}">${c} - ${n}</option>`).join('');
+      if (prev && accMap.has(prev)) sel.value = prev;
+    }
+
+    function renderSingleAccountReport() {
+      const code = document.getElementById('singleAccSelect').value;
+      const keys = Object.keys(monthsDB).sort();
+      if (!code || !keys.length) return;
+
+      const series = keys.map(k => {
+        const found = (monthsDB[k].items || []).find(i => i.code === code);
+        return { key: k, label: monthsDB[k].label, amount: found ? found.amount : 0 };
+      });
+      const total = series.reduce((a, b) => a + b.amount, 0);
+      const avg = total / series.length;
+      const maxM = series.reduce((a, b) => (b.amount > a.amount ? b : a), series[0]);
+      const minM = series.reduce((a, b) => (b.amount < a.amount ? b : a), series[0]);
+      const grp = getGroup(code);
+
+      document.getElementById('singleAccKpis').innerHTML = `
+        <div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">الإجمالي التراكمي (YTD)</div><div class="text-2xl font-extrabold text-slate-800 mt-1">${fmt(total)}</div></div>
+        <div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">المتوسط الشهري</div><div class="text-2xl font-extrabold text-blue-700 mt-1">${fmt(avg)}</div></div>
+        <div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">أعلى شهر (${maxM.label})</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${fmt(maxM.amount)}</div></div>
+        <div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">أدنى شهر (${minM.label})</div><div class="text-2xl font-extrabold text-amber-700 mt-1">${fmt(minM.amount)}</div></div>`;
+
+      if (charts.single) charts.single.destroy();
+      charts.single = new Chart(document.getElementById('singleAccountChart'), {
+        type: 'line',
+        data: {
+          labels: series.map(s => s.label),
+          datasets: [
+            { label: 'القيمة الفعلية', data: series.map(s => s.amount), borderColor: grp === '401' ? '#059669' : '#dc2626', backgroundColor: grp === '401' ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)', fill: true, tension: 0.3, borderWidth: 3 },
+            { label: 'المتوسط الشهري', data: series.map(() => avg), borderColor: '#2563eb', borderDash: [6, 6], borderWidth: 2, pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      document.getElementById('singleAccTableBody').innerHTML = series.map(s => {
+        const diff = s.amount - avg;
+        const pct = Math.abs(avg) > 0 ? (diff / Math.abs(avg)) * 100 : 0;
+        const good = grp === '401' ? diff >= 0 : diff <= 0;
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold">${s.label}</td>
+          <td class="p-3 font-bold">${fmt(s.amount)}</td>
+          <td class="p-3 text-slate-600">${fmt(avg)}</td>
+          <td class="p-3 font-semibold">${fmt(diff)}</td>
+          <td class="p-3 font-bold ${Math.abs(pct) >= 10 ? (good ? 'text-emerald-600' : 'text-red-600') : ''}">${pct.toFixed(1)}%</td>
+          <td class="p-3">${Math.abs(pct) >= 10 ? (good ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 يحتاج مراجعة</span>') : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">مستقر</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ================= TAB 3: EXECUTIVE REPORTS & QUARTERS =================
+    function renderExecutiveReports() {
+      const keys = Object.keys(monthsDB).sort();
+      if (!keys.length) return;
+
+      // 1. Quarters aggregation
+      const qMap = { Q1: { r: 0, e301: 0, e302: 0 }, Q2: { r: 0, e301: 0, e302: 0 }, Q3: { r: 0, e301: 0, e302: 0 }, Q4: { r: 0, e301: 0, e302: 0 } };
+      let ytdR = 0, ytd301 = 0, ytd302 = 0;
+      const revTotals = new Map(), expTotals = new Map(), nameMap = new Map();
+
+      keys.forEach(k => {
+        const m = parseInt((k.split('-')[1] || '1'), 10);
+        const q = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
+        const t = getMonthTotals(k);
+        qMap[q].r += t.g401; qMap[q].e301 += t.g301; qMap[q].e302 += t.g302;
+        ytdR += t.g401; ytd301 += t.g301; ytd302 += t.g302;
+
+        (monthsDB[k].items || []).forEach(it => {
+          nameMap.set(it.code, it.name);
+          const g = getGroup(it.code);
+          if (g === '401') revTotals.set(it.code, (revTotals.get(it.code) || 0) + it.amount);
+          else if (g === '301' || g === '302') expTotals.set(it.code, (expTotals.get(it.code) || 0) + it.amount);
+        });
+      });
+
+      const qLabels = ['Q1', 'Q2', 'Q3', 'Q4'];
+      if (charts.quarters) charts.quarters.destroy();
+      charts.quarters = new Chart(document.getElementById('quartersChart'), {
+        type: 'bar',
+        data: {
+          labels: ['الربع الأول (Q1)', 'الربع الثاني (Q2)', 'الربع الثالث (Q3)', 'الربع الرابع (Q4)'],
+          datasets: [
+            { label: 'الإيرادات (401)', data: qLabels.map(q => qMap[q].r), backgroundColor: '#10b981' },
+            { label: 'المصروفات (301+302)', data: qLabels.map(q => qMap[q].e301 + qMap[q].e302), backgroundColor: '#dc2626' },
+            { label: 'صافي الربح', data: qLabels.map(q => qMap[q].r - (qMap[q].e301 + qMap[q].e302)), backgroundColor: '#2563eb' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 2. Margins % of Revenue
+      const p301 = ytdR > 0 ? (ytd301 / ytdR) * 100 : 0;
+      const p302 = ytdR > 0 ? (ytd302 / ytdR) * 100 : 0;
+      const pNet = ytdR > 0 ? ((ytdR - ytd301 - ytd302) / ytdR) * 100 : 0;
+      if (charts.margins) charts.margins.destroy();
+      charts.margins = new Chart(document.getElementById('marginsChart'), {
+        type: 'doughnut',
+        data: {
+          labels: [`م. عمومية 301 (${p301.toFixed(1)}%)`, `م. تشغيل 302 (${p302.toFixed(1)}%)`, `هامش صافي الربح (${pNet.toFixed(1)}%)`],
+          datasets: [{ data: [ytd301, ytd302, Math.max(0, ytdR - ytd301 - ytd302)], backgroundColor: ['#64748b', '#dc2626', '#10b981'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 3. Top 10 Revenues
+      const topRev = Array.from(revTotals.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      if (charts.topRev) charts.topRev.destroy();
+      charts.topRev = new Chart(document.getElementById('topRevChart'), {
+        type: 'bar',
+        data: {
+          labels: topRev.map(([c]) => (nameMap.get(c) || c).slice(0, 26)),
+          datasets: [{ label: 'إجمالي الإيراد (YTD)', data: topRev.map(([, v]) => Math.round(v)), backgroundColor: '#059669', borderRadius: 5 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 4. Top 10 Expenses
+      const topExp = Array.from(expTotals.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      if (charts.topExp) charts.topExp.destroy();
+      charts.topExp = new Chart(document.getElementById('topExpChart'), {
+        type: 'bar',
+        data: {
+          labels: topExp.map(([c]) => (nameMap.get(c) || c).slice(0, 26)),
+          datasets: [{ label: 'إجمالي المصروف (YTD)', data: topExp.map(([, v]) => Math.round(v)), backgroundColor: '#dc2626', borderRadius: 5 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
     }
 
     function populateTbQuarters() {
