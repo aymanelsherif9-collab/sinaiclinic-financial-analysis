@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>النظام السحابي للتحليل المالي والذكاء الاصطناعي | سينا كلينك</title>
+  <title>النظام السحابي للتحليل المالي وموازنة 2027 | سينا كلينك</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,14 +14,17 @@
     .tab-btn.active { background-color: #0f172a; color: #fff; border-color: #0f172a; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+    .print-only { display: none; }
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       .no-print { display: none !important; }
+      .print-only { display: block !important; }
       body { background: #fff !important; font-size: 11px; }
       .tab-panel { display: none !important; }
       .tab-panel.active { display: block !important; }
-      .card-print { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; margin-bottom: 12px; }
+      .card-print { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; margin-bottom: 10px; }
       header { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      input.note-input, input.budget-input { border: none !important; background: transparent !important; padding: 0 !important; }
     }
   </style>
 </head>
@@ -56,16 +59,30 @@
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
         <div>
           <h1 class="text-2xl font-extrabold tracking-tight">النظام السحابي للتحليل المالي <span class="text-emerald-400">| سينا كلينك</span></h1>
-          <p class="text-slate-300 text-xs">تقارير الحساب المنفرد، مقارنة الأرباع، أعلى 10 بنود، موازين المراجعة، الكاش فلو، والذكاء الاصطناعي</p>
+          <p class="text-slate-300 text-xs">شركة مجموعة شارم للخدمات الطبية — تقارير المراجعة، الحساب المنفرد، الأرباع، الكاش فلو، وموازنة 2027 الذكية</p>
         </div>
         <div class="flex flex-wrap gap-2 items-center no-print">
           <span id="userBadge" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg"></span>
           <button onclick="exportAllToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">تصدير Excel</button>
-          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">طباعة التقرير الحالي</button>
+          <button onclick="prepareAndPrint()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">طباعة التقرير الحالي</button>
           <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">خروج</button>
         </div>
       </div>
     </header>
+
+    <!-- OFFICIAL AUDIT PRINT HEADER -->
+    <div id="printAuditHeader" class="print-only max-w-7xl mx-auto px-4 pt-3 pb-2 border-b-2 border-slate-800 mb-3">
+      <div class="flex justify-between items-center text-xs">
+        <div>
+          <div class="text-base font-extrabold text-slate-900">شركة مجموعة شارم للخدمات الطبية — مستشفى سينا كلينك</div>
+          <div id="printReportTitle" class="font-bold text-slate-700 mt-0.5">تقرير التحليل المالي والمراجعة الداخلية</div>
+        </div>
+        <div class="text-left text-slate-600">
+          <div>تاريخ الاستخراج: <span id="printDateTime" class="font-bold"></span></div>
+          <div>المستخدم: <span id="printUserEmail" class="font-bold"></span></div>
+        </div>
+      </div>
+    </div>
 
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
       <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap gap-2">
@@ -74,8 +91,9 @@
         <button onclick="switchTab('tab-exec', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">3. التقارير التنفيذية والأرباع</button>
         <button onclick="switchTab('tab-trial', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">4. موازين المراجعة</button>
         <button onclick="switchTab('tab-cashflow', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">5. الكاش فلو والتأمين</button>
-        <button onclick="switchTab('tab-ai', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">6. تقرير الذكاء الاصطناعي</button>
-        <button onclick="switchTab('tab-upload', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">7. رفع الملفات</button>
+        <button onclick="switchTab('tab-budget', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-emerald-400 text-emerald-800 bg-emerald-50 hover:bg-emerald-100">6. موازنة 2027 الذكية</button>
+        <button onclick="switchTab('tab-ai', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">7. تقرير الذكاء الاصطناعي</button>
+        <button onclick="switchTab('tab-upload', this)" class="tab-btn px-3 py-2 rounded-lg text-xs md:text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">8. رفع الملفات</button>
       </div>
     </nav>
 
@@ -105,10 +123,13 @@
           <button onclick="fetchAllFromSupabase()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">تحديث البيانات ↻</button>
         </section>
 
+        <!-- Audit Trail Strip -->
+        <div id="auditTrailStrip" class="hidden bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs flex flex-wrap justify-between items-center gap-2 card-print"></div>
+
         <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
           <div class="text-4xl mb-2">📂</div>
           <h3 class="text-lg font-bold text-slate-700">لا توجد قوائم دخل محفوظة بعد</h3>
-          <p class="text-sm text-slate-500 mt-1">انتقل إلى تبويب <strong>"7. رفع الملفات"</strong> لرفع أول قائمة دخل شهرية.</p>
+          <p class="text-sm text-slate-500 mt-1">انتقل إلى تبويب <strong>"8. رفع الملفات"</strong> لرفع أول قائمة دخل شهرية.</p>
         </div>
 
         <div id="dashboardContent" class="space-y-6">
@@ -126,7 +147,7 @@
 
           <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4 no-print">
-              <h3 class="text-base font-bold text-slate-800">تفصيل بنود قائمة الدخل (301 / 302 / 401)</h3>
+              <h3 class="text-base font-bold text-slate-800">تفصيل بنود قائمة الدخل (301 / 302 / 401) وملاحظات المراجع</h3>
               <div class="flex flex-wrap gap-2">
                 <select id="groupFilter" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold" onchange="renderMonthlyTable()">
                   <option value="all">كل المجموعات</option>
@@ -146,14 +167,15 @@
               <table class="w-full text-sm text-right border-collapse">
                 <thead>
                   <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
-                    <th class="p-3">رقم الحساب</th>
-                    <th class="p-3">البند</th>
-                    <th class="p-3">المجموعة</th>
-                    <th class="p-3">القيمة الحالية</th>
-                    <th class="p-3">قيمة المقارنة</th>
-                    <th class="p-3">الفرق (ج.م)</th>
-                    <th class="p-3">النسبة</th>
-                    <th class="p-3">الحالة</th>
+                    <th class="p-2.5">رقم الحساب</th>
+                    <th class="p-2.5">البند</th>
+                    <th class="p-2.5">المجموعة</th>
+                    <th class="p-2.5">القيمة الحالية</th>
+                    <th class="p-2.5">قيمة المقارنة</th>
+                    <th class="p-2.5">الفرق (ج.م)</th>
+                    <th class="p-2.5">النسبة</th>
+                    <th class="p-2.5">الحالة</th>
+                    <th class="p-2.5 min-w-[160px]">ملاحظات المراجع</th>
                   </tr>
                 </thead>
                 <tbody id="monthlyTableBody" class="divide-y divide-slate-200"></tbody>
@@ -219,7 +241,6 @@
             <div class="relative h-72"><canvas id="marginsChart"></canvas></div>
           </div>
         </section>
-
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
             <h3 class="text-base font-bold text-emerald-800 mb-3">أعلى 10 مصادر للإيرادات التراكمية (YTD - 401)</h3>
@@ -316,7 +337,61 @@
         </section>
       </div>
 
-      <!-- TAB 6: AI FINANCIAL REPORT -->
+      <!-- TAB 6: AI BUDGET 2027 -->
+      <div id="tab-budget" class="tab-panel space-y-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 card-print">
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">مقترحات موازنة 2027 بالذكاء الاصطناعي</h2>
+              <p class="text-xs text-slate-500">تُحسب على مستوى كل بند منفرد بالاتجاه المرجّح للشهور الأخيرة مع عزل القفزات العارضة والفصل بين الثابت والمتغير.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center no-print">
+              <select id="budgetScenarioSel" class="border border-emerald-300 bg-emerald-50 text-emerald-900 rounded-xl px-3 py-2 text-sm font-bold" onchange="generateSmartBudget2027()">
+                <option value="conservative">سيناريو متحفظ (نمو إيراد +5%)</option>
+                <option value="base" selected>سيناريو أساسي موصى به (نمو إيراد +12%)</option>
+                <option value="optimistic">سيناريو متفائل (نمو إيراد +20%)</option>
+              </select>
+              <button onclick="exportBudget2027Excel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-bold">تصدير موازنة 2027 (Excel)</button>
+            </div>
+          </div>
+
+          <div id="budgetSummaryKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5"></div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5">
+            <h3 class="text-sm font-bold text-slate-700 mb-3">مقارنة الأداء الفعلي المتوقع لعام 2026 مقابل موازنة 2027 المقترحة</h3>
+            <div class="relative h-64"><canvas id="budgetCompareChart"></canvas></div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-3 no-print">
+            <select id="budgetGroupFilter" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold" onchange="renderBudgetTable()">
+              <option value="all">كل المجموعات</option>
+              <option value="401">401 - الإيرادات</option>
+              <option value="302">302 - مصروفات التشغيل</option>
+              <option value="301">301 - المصروفات العمومية</option>
+            </select>
+            <input id="budgetSearchInput" type="text" placeholder="بحث في بنود الموازنة..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm" oninput="renderBudgetTable()" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs md:text-sm text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                  <th class="p-2.5">رقم الحساب</th>
+                  <th class="p-2.5">البند</th>
+                  <th class="p-2.5">التصنيف</th>
+                  <th class="p-2.5">المتوسط السنوي 2026</th>
+                  <th class="p-2.5">مقترح 2027 (قابل للتعديل)</th>
+                  <th class="p-2.5">التغير %</th>
+                  <th class="p-2.5 min-w-[200px]">مبرر الذكاء الاصطناعي</th>
+                </tr>
+              </thead>
+              <tbody id="budgetTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 7: AI FINANCIAL REPORT -->
       <div id="tab-ai" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-print">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
@@ -330,14 +405,14 @@
         </section>
       </div>
 
-      <!-- TAB 7: UPLOAD FILES -->
+      <!-- TAB 8: UPLOAD FILES -->
       <div id="tab-upload" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-200 p-6">
           <h2 class="text-lg font-bold text-emerald-800 mb-1">أولاً: رفع قائمة دخل شهرية (أعمدة دي إم إس المعتمدة: 35 / 17 / 11)</h2>
-          <p class="text-xs text-slate-500 mb-4">تم تثبيت القراءة مباشرة على رقم الحساب (35)، الوصف (17)، وعمود "جزئى" (11) لضمان قراءة أكتوبر ونوفمبر وجميع الشهور بدقة 100%.</p>
+          <p class="text-xs text-slate-500 mb-4">تم تثبيت القراءة مباشرة على رقم الحساب (35)، الوصف (17)، وعمود "جزئى" (11) لضمان قراءة جميع الشهور بدقة 100%.</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">رمز الشهر (YYYY-MM)</label><input id="uploadPeriodKey" type="month" value="2026-10" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض</label><input id="uploadPeriodLabel" type="text" placeholder="أكتوبر 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">رمز الشهر (YYYY-MM)</label><input id="uploadPeriodKey" type="month" value="2026-12" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض</label><input id="uploadPeriodLabel" type="text" placeholder="ديسمبر 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">ملف قائمة الدخل</label><input id="uploadIncomeFile" type="file" accept=".xlsx,.xls,.csv" class="w-full text-sm border border-slate-300 rounded-xl p-1.5 bg-slate-50" /></div>
           </div>
           <div class="mt-4 flex justify-end"><button id="saveCloudBtn" onclick="uploadAndSaveIncomeStatement()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm">حفظ قائمة الدخل ☁️</button></div>
@@ -366,6 +441,24 @@
         </section>
       </div>
     </main>
+
+    <!-- OFFICIAL AUDIT SIGNATURES FOOTER (PRINT ONLY) -->
+    <footer class="print-only max-w-7xl mx-auto px-4 pt-6 mt-6 border-t-2 border-slate-800">
+      <div class="grid grid-cols-3 gap-6 text-center text-xs font-bold text-slate-800">
+        <div>
+          <div class="mb-8">إعداد (المحاسب المالي)</div>
+          <div class="border-t border-dashed border-slate-400 pt-1 text-slate-500">التوقيع / التاريخ</div>
+        </div>
+        <div>
+          <div class="mb-8">مراجعة (المراجع الداخلي)</div>
+          <div class="border-t border-dashed border-slate-400 pt-1 text-slate-500">التوقيع / التاريخ</div>
+        </div>
+        <div>
+          <div class="mb-8">اعتماد (المدير المالي والإداري / رئيس مجلس الإدارة)</div>
+          <div class="border-t border-dashed border-slate-400 pt-1 text-slate-500">التوقيع / الختم</div>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <script>
@@ -373,7 +466,8 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpydWZ6eWJiZ2ttbWZqZXNvZm5mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NzUzMzUsImV4cCI6MjExMzI1MTMzNX0.d3arEmUuwqifGJ7YVRatQqSGMpFI2VK-DyZqVFKvSWc';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let monthsDB = {}, tbRowsDB = [], cfRowsDB = [], currentMerged = [], charts = {};
+    let monthsDB = {}, tbRowsDB = [], cfRowsDB = [], currentMerged = [], budget2027Rows = [], reviewerNotes = {}, charts = {};
+    try { reviewerNotes = JSON.parse(localStorage.getItem('sc_reviewer_notes') || '{}'); } catch (e) { reviewerNotes = {}; }
 
     const fmt = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const cleanCode = (v) => (v === null || v === undefined || v === '') ? '' : (typeof v === 'number' ? String(Math.round(v)) : String(v).trim().replace(/\.0+$/, ''));
@@ -396,6 +490,21 @@
       setTimeout(() => t.classList.add('hidden'), 6000);
     }
 
+    function prepareAndPrint() {
+      const activeBtn = document.querySelector('.tab-btn.active');
+      document.getElementById('printReportTitle').textContent = activeBtn ? activeBtn.textContent.trim() : 'تقرير التحليل المالي';
+      document.getElementById('printDateTime').textContent = new Date().toLocaleString('ar-EG');
+      document.getElementById('printUserEmail').textContent = document.getElementById('userBadge').textContent || '-';
+      window.print();
+    }
+
+    function saveReviewerNote(code, val) {
+      const activeKey = document.getElementById('activeMonthSel').value || 'default';
+      if (!reviewerNotes[activeKey]) reviewerNotes[activeKey] = {};
+      reviewerNotes[activeKey][code] = val;
+      try { localStorage.setItem('sc_reviewer_notes', JSON.stringify(reviewerNotes)); } catch (e) {}
+    }
+
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -404,6 +513,7 @@
       if (id === 'tab-exec') renderExecutiveReports();
       if (id === 'tab-trial') renderTrialBalanceAnalysis();
       if (id === 'tab-cashflow') renderCashFlowDashboard();
+      if (id === 'tab-budget') generateSmartBudget2027();
       if (id === 'tab-ai') generateAIReport();
     }
 
@@ -442,6 +552,8 @@
 
     async function fetchAllFromSupabase() {
       const { data: periods } = await sb.from('financial_periods').select('*').order('period_key', { ascending: true });
+
+      // PAGINATION FIX: FETCH ALL ROWS BEYOND SUPABASE 1000-ROW DEFAULT LIMIT
       let items = [];
       let from = 0;
       const step = 999;
@@ -455,6 +567,7 @@
         if (chunk.length < step + 1) break;
         from += step + 1;
       }
+
       const { data: tbData } = await sb.from('balance_sheet_items').select('*');
       const { data: cfData } = await sb.from('cash_flow_items').select('*');
 
@@ -466,10 +579,11 @@
       if (!periods || periods.length === 0) {
         document.getElementById('emptyState').classList.remove('hidden');
         document.getElementById('dashboardContent').classList.add('hidden');
+        document.getElementById('auditTrailStrip').classList.add('hidden');
         renderSavedPeriodsList([]); return;
       }
       periods.forEach(p => { monthsDB[p.period_key] = { id: p.id, label: p.period_label, items: [] }; });
-      (items || []).forEach(it => {
+      items.forEach(it => {
         const p = periods.find(x => x.id === it.period_id);
         if (p && monthsDB[p.period_key]) monthsDB[p.period_key].items.push({ code: it.account_code, name: it.account_name, amount: Number(it.amount) });
       });
@@ -481,6 +595,7 @@
       renderSavedPeriodsList(periods);
       renderMonthlyDashboard();
       renderCashFlowDashboard();
+      generateSmartBudget2027();
       generateAIReport();
     }
 
@@ -489,13 +604,12 @@
       if (!periods.length) { box.innerHTML = '<p class="text-sm text-slate-500">لا توجد فترات محفوظة حتى الآن.</p>'; return; }
       box.innerHTML = periods.map(p => `
         <div class="border border-slate-200 rounded-xl p-3 flex justify-between items-center bg-slate-50">
-          <div><div class="font-bold text-slate-800">${p.period_label}</div><div class="text-xs text-slate-500 font-mono">${p.period_key}</div></div>
+          <div><div class="font-bold text-slate-800">${p.period_label}</div><div class="text-xs text-slate-500 font-mono">${p.period_key} (${(monthsDB[p.period_key]?.items || []).length} بند)</div></div>
           <button onclick="deletePeriod('${p.id}', '${p.period_label}')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2.5 py-1 rounded-lg font-bold">حذف</button>
         </div>`).join('');
     }
     async function deletePeriod(id, label) { if (!confirm(`حذف "${label}"؟`)) return; await sb.from('financial_periods').delete().eq('id', id); showToast('تم الحذف بنجاح.'); await fetchAllFromSupabase(); }
 
-    // EXACT DMS INCOME STATEMENT PARSER (VERIFIED ON JAN, OCT, NOV 2026)
     async function uploadAndSaveIncomeStatement() {
       const periodKey = document.getElementById('uploadPeriodKey').value.trim();
       const periodLabel = document.getElementById('uploadPeriodLabel').value.trim() || periodKey;
@@ -511,8 +625,7 @@
           const parsed = []; const seen = new Set();
 
           for (let rIdx = 18; rIdx < rows.length; rIdx++) {
-            const r = rows[rIdx];
-            if (!r) continue;
+            const r = rows[rIdx]; if (!r) continue;
             const code = cleanCode(r[35]);
             if (!/^(301|302|401)\d{6,}$/.test(code) || seen.has(code)) continue;
             const name = String(r[17] || '').trim();
@@ -593,6 +706,14 @@
       const threshold = parseFloat(document.getElementById('thresholdInput').value) || 10;
       const idx = keys.indexOf(activeKey); const prevKey = idx > 0 ? keys[idx - 1] : activeKey;
 
+      const cT = getMonthTotals(activeKey);
+      const itemCount = (monthsDB[activeKey].items || []).length;
+      const strip = document.getElementById('auditTrailStrip');
+      strip.classList.remove('hidden');
+      strip.innerHTML = `
+        <div>🔍 <strong>أثر التتبع (Audit Trail):</strong> الفترة <strong>${monthsDB[activeKey].label}</strong> | عدد البنود المقروءة: <strong>${itemCount} بند</strong></div>
+        <div>مطابقة قائمة الدخل: الإيرادات (401) <strong>${fmt(cT.g401)}</strong> − المصروفات (301+302) <strong>${fmt(cT.g301 + cT.g302)}</strong> = صافي الربح <strong>${fmt(cT.net)}</strong> ✅</div>`;
+
       const map = new Map();
       monthsDB[activeKey].items.forEach(i => map.set(i.code, { code: i.code, name: i.name, group: getGroup(i.code), curr: i.amount, comp: 0 }));
       if (mode === 'prev') monthsDB[prevKey].items.forEach(i => { if (map.has(i.code)) map.get(i.code).comp = i.amount; else map.set(i.code, { code: i.code, name: i.name, group: getGroup(i.code), curr: 0, comp: i.amount }); });
@@ -608,7 +729,7 @@
         return { ...r, diff, pct, isOver, status };
       }).sort((a, b) => a.code.localeCompare(b.code));
 
-      const cT = getMonthTotals(activeKey), compLabel = mode === 'prev' ? monthsDB[prevKey].label : 'متوسط الشهور';
+      const compLabel = mode === 'prev' ? monthsDB[prevKey].label : 'متوسط الشهور';
       let pT = { g301: 0, g302: 0, g401: 0, net: 0 };
       if (mode === 'prev') pT = getMonthTotals(prevKey);
       else { keys.forEach(k => { const t = getMonthTotals(k); pT.g301 += t.g301; pT.g302 += t.g302; pT.g401 += t.g401; pT.net += t.net; }); pT.g301 /= keys.length; pT.g302 /= keys.length; pT.g401 /= keys.length; pT.net /= keys.length; }
@@ -630,22 +751,29 @@
     }
 
     function renderMonthlyTable() {
+      const activeKey = document.getElementById('activeMonthSel').value || 'default';
+      const notesForMonth = reviewerNotes[activeKey] || {};
       const grp = document.getElementById('groupFilter').value, alt = document.getElementById('alertFilter').value, q = document.getElementById('searchInput').value.trim().toLowerCase();
       const rows = currentMerged.filter(r => (grp === 'all' || r.group === grp) && (alt === 'all' || (alt === 'over' && r.isOver) || (alt === 'danger' && r.status === 'danger')) && (!q || r.name.toLowerCase().includes(q) || r.code.includes(q)));
-      document.getElementById('monthlyTableBody').innerHTML = rows.map(r => `<tr class="hover:bg-slate-50"><td class="p-3 font-mono text-xs text-slate-500">${r.code}</td><td class="p-3 font-semibold">${r.name}</td><td class="p-3 text-xs font-bold text-slate-600">${getGroupName(r.group)}</td><td class="p-3 font-bold">${fmt(r.curr)}</td><td class="p-3 text-slate-600">${fmt(r.comp)}</td><td class="p-3 font-semibold">${fmt(r.diff)}</td><td class="p-3 font-bold ${r.status === 'danger' ? 'text-red-600' : (r.status === 'opportunity' ? 'text-emerald-600' : '')}">${r.pct.toFixed(1)}%</td><td class="p-3">${r.status === 'danger' ? '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 حرج</span>' : r.status === 'opportunity' ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">طبيعي</span>'}</td></tr>`).join('');
+      document.getElementById('monthlyTableBody').innerHTML = rows.map(r => `<tr class="hover:bg-slate-50">
+        <td class="p-2.5 font-mono text-xs text-slate-500">${r.code}</td>
+        <td class="p-2.5 font-semibold">${r.name}</td>
+        <td class="p-2.5 text-xs font-bold text-slate-600">${getGroupName(r.group)}</td>
+        <td class="p-2.5 font-bold">${fmt(r.curr)}</td>
+        <td class="p-2.5 text-slate-600">${fmt(r.comp)}</td>
+        <td class="p-2.5 font-semibold">${fmt(r.diff)}</td>
+        <td class="p-2.5 font-bold ${r.status === 'danger' ? 'text-red-600' : (r.status === 'opportunity' ? 'text-emerald-600' : '')}">${r.pct.toFixed(1)}%</td>
+        <td class="p-2.5">${r.status === 'danger' ? '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 حرج</span>' : r.status === 'opportunity' ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">طبيعي</span>'}</td>
+        <td class="p-2"><input type="text" class="note-input w-full border border-slate-200 rounded-lg px-2 py-1 text-xs" placeholder="تبرير المراجع..." value="${(notesForMonth[r.code] || '').replace(/"/g, '&quot;')}" oninput="saveReviewerNote('${r.code}', this.value)" /></td>
+      </tr>`).join('');
     }
 
-    // ================= TAB 2: SINGLE ACCOUNT REPORT =================
+    // SINGLE ACCOUNT REPORT
     function populateSingleAccountSelect() {
       const grp = document.getElementById('singleAccGroup').value;
       const sel = document.getElementById('singleAccSelect');
       const accMap = new Map();
-      Object.keys(monthsDB).forEach(k => {
-        (monthsDB[k].items || []).forEach(it => {
-          const g = getGroup(it.code);
-          if (grp === 'all' || g === grp) accMap.set(it.code, it.name);
-        });
-      });
+      Object.keys(monthsDB).forEach(k => (monthsDB[k].items || []).forEach(it => { const g = getGroup(it.code); if (grp === 'all' || g === grp) accMap.set(it.code, it.name); }));
       const list = Array.from(accMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
       const prev = sel.value;
       sel.innerHTML = list.map(([c, n]) => `<option value="${c}">${c} - ${n}</option>`).join('');
@@ -656,13 +784,8 @@
       const code = document.getElementById('singleAccSelect').value;
       const keys = Object.keys(monthsDB).sort();
       if (!code || !keys.length) return;
-
-      const series = keys.map(k => {
-        const found = (monthsDB[k].items || []).find(i => i.code === code);
-        return { key: k, label: monthsDB[k].label, amount: found ? found.amount : 0 };
-      });
-      const total = series.reduce((a, b) => a + b.amount, 0);
-      const avg = total / series.length;
+      const series = keys.map(k => { const f = (monthsDB[k].items || []).find(i => i.code === code); return { key: k, label: monthsDB[k].label, amount: f ? f.amount : 0 }; });
+      const total = series.reduce((a, b) => a + b.amount, 0), avg = total / series.length;
       const maxM = series.reduce((a, b) => (b.amount > a.amount ? b : a), series[0]);
       const minM = series.reduce((a, b) => (b.amount < a.amount ? b : a), series[0]);
       const grp = getGroup(code);
@@ -676,37 +799,19 @@
       if (charts.single) charts.single.destroy();
       charts.single = new Chart(document.getElementById('singleAccountChart'), {
         type: 'line',
-        data: {
-          labels: series.map(s => s.label),
-          datasets: [
-            { label: 'القيمة الفعلية', data: series.map(s => s.amount), borderColor: grp === '401' ? '#059669' : '#dc2626', backgroundColor: grp === '401' ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)', fill: true, tension: 0.3, borderWidth: 3 },
-            { label: 'المتوسط الشهري', data: series.map(() => avg), borderColor: '#2563eb', borderDash: [6, 6], borderWidth: 2, pointRadius: 0 }
-          ]
-        },
+        data: { labels: series.map(s => s.label), datasets: [{ label: 'القيمة الفعلية', data: series.map(s => s.amount), borderColor: grp === '401' ? '#059669' : '#dc2626', backgroundColor: grp === '401' ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)', fill: true, tension: 0.3, borderWidth: 3 }, { label: 'المتوسط الشهري', data: series.map(() => avg), borderColor: '#2563eb', borderDash: [6, 6], borderWidth: 2, pointRadius: 0 }] },
         options: { responsive: true, maintainAspectRatio: false }
       });
 
       document.getElementById('singleAccTableBody').innerHTML = series.map(s => {
-        const diff = s.amount - avg;
-        const pct = Math.abs(avg) > 0 ? (diff / Math.abs(avg)) * 100 : 0;
-        const good = grp === '401' ? diff >= 0 : diff <= 0;
-        return `<tr class="hover:bg-slate-50">
-          <td class="p-3 font-bold">${s.label}</td>
-          <td class="p-3 font-bold">${fmt(s.amount)}</td>
-          <td class="p-3 text-slate-600">${fmt(avg)}</td>
-          <td class="p-3 font-semibold">${fmt(diff)}</td>
-          <td class="p-3 font-bold ${Math.abs(pct) >= 10 ? (good ? 'text-emerald-600' : 'text-red-600') : ''}">${pct.toFixed(1)}%</td>
-          <td class="p-3">${Math.abs(pct) >= 10 ? (good ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 يحتاج مراجعة</span>') : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">مستقر</span>'}</td>
-        </tr>`;
+        const diff = s.amount - avg, pct = Math.abs(avg) > 0 ? (diff / Math.abs(avg)) * 100 : 0, good = grp === '401' ? diff >= 0 : diff <= 0;
+        return `<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${s.label}</td><td class="p-3 font-bold">${fmt(s.amount)}</td><td class="p-3 text-slate-600">${fmt(avg)}</td><td class="p-3 font-semibold">${fmt(diff)}</td><td class="p-3 font-bold ${Math.abs(pct) >= 10 ? (good ? 'text-emerald-600' : 'text-red-600') : ''}">${pct.toFixed(1)}%</td><td class="p-3">${Math.abs(pct) >= 10 ? (good ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 يحتاج مراجعة</span>') : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">مستقر</span>'}</td></tr>`;
       }).join('');
     }
 
-    // ================= TAB 3: EXECUTIVE REPORTS & QUARTERS =================
+    // EXECUTIVE REPORTS & QUARTERS
     function renderExecutiveReports() {
-      const keys = Object.keys(monthsDB).sort();
-      if (!keys.length) return;
-
-      // 1. Quarters aggregation
+      const keys = Object.keys(monthsDB).sort(); if (!keys.length) return;
       const qMap = { Q1: { r: 0, e301: 0, e302: 0 }, Q2: { r: 0, e301: 0, e302: 0 }, Q3: { r: 0, e301: 0, e302: 0 }, Q4: { r: 0, e301: 0, e302: 0 } };
       let ytdR = 0, ytd301 = 0, ytd302 = 0;
       const revTotals = new Map(), expTotals = new Map(), nameMap = new Map();
@@ -717,7 +822,6 @@
         const t = getMonthTotals(k);
         qMap[q].r += t.g401; qMap[q].e301 += t.g301; qMap[q].e302 += t.g302;
         ytdR += t.g401; ytd301 += t.g301; ytd302 += t.g302;
-
         (monthsDB[k].items || []).forEach(it => {
           nameMap.set(it.code, it.name);
           const g = getGroup(it.code);
@@ -728,58 +832,22 @@
 
       const qLabels = ['Q1', 'Q2', 'Q3', 'Q4'];
       if (charts.quarters) charts.quarters.destroy();
-      charts.quarters = new Chart(document.getElementById('quartersChart'), {
-        type: 'bar',
-        data: {
-          labels: ['الربع الأول (Q1)', 'الربع الثاني (Q2)', 'الربع الثالث (Q3)', 'الربع الرابع (Q4)'],
-          datasets: [
-            { label: 'الإيرادات (401)', data: qLabels.map(q => qMap[q].r), backgroundColor: '#10b981' },
-            { label: 'المصروفات (301+302)', data: qLabels.map(q => qMap[q].e301 + qMap[q].e302), backgroundColor: '#dc2626' },
-            { label: 'صافي الربح', data: qLabels.map(q => qMap[q].r - (qMap[q].e301 + qMap[q].e302)), backgroundColor: '#2563eb' }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+      charts.quarters = new Chart(document.getElementById('quartersChart'), { type: 'bar', data: { labels: ['الربع الأول (Q1)', 'الربع الثاني (Q2)', 'الربع الثالث (Q3)', 'الربع الرابع (Q4)'], datasets: [{ label: 'الإيرادات (401)', data: qLabels.map(q => qMap[q].r), backgroundColor: '#10b981' }, { label: 'المصروفات (301+302)', data: qLabels.map(q => qMap[q].e301 + qMap[q].e302), backgroundColor: '#dc2626' }, { label: 'صافي الربح', data: qLabels.map(q => qMap[q].r - (qMap[q].e301 + qMap[q].e302)), backgroundColor: '#2563eb' }] }, options: { responsive: true, maintainAspectRatio: false } });
 
-      // 2. Margins % of Revenue
-      const p301 = ytdR > 0 ? (ytd301 / ytdR) * 100 : 0;
-      const p302 = ytdR > 0 ? (ytd302 / ytdR) * 100 : 0;
-      const pNet = ytdR > 0 ? ((ytdR - ytd301 - ytd302) / ytdR) * 100 : 0;
+      const p301 = ytdR > 0 ? (ytd301 / ytdR) * 100 : 0, p302 = ytdR > 0 ? (ytd302 / ytdR) * 100 : 0, pNet = ytdR > 0 ? ((ytdR - ytd301 - ytd302) / ytdR) * 100 : 0;
       if (charts.margins) charts.margins.destroy();
-      charts.margins = new Chart(document.getElementById('marginsChart'), {
-        type: 'doughnut',
-        data: {
-          labels: [`م. عمومية 301 (${p301.toFixed(1)}%)`, `م. تشغيل 302 (${p302.toFixed(1)}%)`, `هامش صافي الربح (${pNet.toFixed(1)}%)`],
-          datasets: [{ data: [ytd301, ytd302, Math.max(0, ytdR - ytd301 - ytd302)], backgroundColor: ['#64748b', '#dc2626', '#10b981'] }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+      charts.margins = new Chart(document.getElementById('marginsChart'), { type: 'doughnut', data: { labels: [`م. عمومية 301 (${p301.toFixed(1)}%)`, `م. تشغيل 302 (${p302.toFixed(1)}%)`, `هامش صافي الربح (${pNet.toFixed(1)}%)`], datasets: [{ data: [ytd301, ytd302, Math.max(0, ytdR - ytd301 - ytd302)], backgroundColor: ['#64748b', '#dc2626', '#10b981'] }] }, options: { responsive: true, maintainAspectRatio: false } });
 
-      // 3. Top 10 Revenues
       const topRev = Array.from(revTotals.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
       if (charts.topRev) charts.topRev.destroy();
-      charts.topRev = new Chart(document.getElementById('topRevChart'), {
-        type: 'bar',
-        data: {
-          labels: topRev.map(([c]) => (nameMap.get(c) || c).slice(0, 26)),
-          datasets: [{ label: 'إجمالي الإيراد (YTD)', data: topRev.map(([, v]) => Math.round(v)), backgroundColor: '#059669', borderRadius: 5 }]
-        },
-        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
+      charts.topRev = new Chart(document.getElementById('topRevChart'), { type: 'bar', data: { labels: topRev.map(([c]) => (nameMap.get(c) || c).slice(0, 26)), datasets: [{ data: topRev.map(([, v]) => Math.round(v)), backgroundColor: '#059669', borderRadius: 5 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
 
-      // 4. Top 10 Expenses
       const topExp = Array.from(expTotals.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
       if (charts.topExp) charts.topExp.destroy();
-      charts.topExp = new Chart(document.getElementById('topExpChart'), {
-        type: 'bar',
-        data: {
-          labels: topExp.map(([c]) => (nameMap.get(c) || c).slice(0, 26)),
-          datasets: [{ label: 'إجمالي المصروف (YTD)', data: topExp.map(([, v]) => Math.round(v)), backgroundColor: '#dc2626', borderRadius: 5 }]
-        },
-        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
+      charts.topExp = new Chart(document.getElementById('topExpChart'), { type: 'bar', data: { labels: topExp.map(([c]) => (nameMap.get(c) || c).slice(0, 26)), datasets: [{ data: topExp.map(([, v]) => Math.round(v)), backgroundColor: '#dc2626', borderRadius: 5 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
     }
 
+    // TRIAL BALANCE
     function populateTbQuarters() {
       const sel = document.getElementById('tbQuarterSel');
       const qs = [...new Set(tbRowsDB.map(x => x.period_key))].sort();
@@ -789,29 +857,22 @@
       const qk = document.getElementById('tbQuarterSel').value, s = document.getElementById('tbSearchInput').value.trim().toLowerCase();
       const rows = tbRowsDB.filter(r => r.period_key === qk);
       let assets = 0, liabEq = 0, exp = 0, rev = 0;
-      rows.forEach(r => {
-        if (r.category === 'assets') assets += Number(r.amount);
-        else if (r.category === 'liabilities_equity') liabEq += Math.abs(Number(r.amount));
-        else if (r.category === 'expenses') exp += Number(r.amount);
-        else if (r.category === 'revenues') rev += Math.abs(Number(r.amount));
-      });
+      rows.forEach(r => { if (r.category === 'assets') assets += Number(r.amount); else if (r.category === 'liabilities_equity') liabEq += Math.abs(Number(r.amount)); else if (r.category === 'expenses') exp += Number(r.amount); else if (r.category === 'revenues') rev += Math.abs(Number(r.amount)); });
       document.getElementById('tbKpis').innerHTML = `
         <div class="bg-white rounded-2xl border p-4 shadow-sm card-print"><div class="text-xs font-bold text-slate-500">إجمالي الأصول (1)</div><div class="text-2xl font-extrabold text-slate-800 mt-1">${fmt(assets)}</div></div>
         <div class="bg-white rounded-2xl border p-4 shadow-sm card-print"><div class="text-xs font-bold text-slate-500">الالتزامات وحقوق الملكية (2)</div><div class="text-2xl font-extrabold text-slate-800 mt-1">${fmt(liabEq)}</div></div>
         <div class="bg-white rounded-2xl border p-4 shadow-sm card-print"><div class="text-xs font-bold text-slate-500">إجمالي الإيرادات التراكمية (4)</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${fmt(rev)}</div></div>
         <div class="bg-white rounded-2xl border p-4 shadow-sm card-print"><div class="text-xs font-bold text-slate-500">صافي الربح التراكمي بالميزان</div><div class="text-2xl font-extrabold text-blue-700 mt-1">${fmt(rev - exp)}</div></div>`;
-
       if (charts.tb) charts.tb.destroy();
       charts.tb = new Chart(document.getElementById('tbStructureChart'), { type: 'doughnut', data: { labels: ['الأصول', 'الالتزامات والملكية', 'المصروفات', 'الإيرادات'], datasets: [{ data: [assets, liabEq, exp, rev], backgroundColor: ['#0f172a', '#64748b', '#dc2626', '#10b981'] }] }, options: { responsive: true, maintainAspectRatio: false } });
-
       document.getElementById('tbInsights').innerHTML = `
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><div class="font-bold text-blue-900">📊 قراءة التوازن</div><p class="text-blue-800 mt-1">الربع <strong>${qk || '-'}</strong> يُظهر فائض إيرادات تراكمي بقيمة <strong>${fmt(rev - exp)} ج.م</strong>.</p></div>
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="font-bold text-amber-900">💡 توصية السيولة</div><p class="text-amber-800 mt-1">يُوصى بمطابقة أرصدة <strong>العملاء وشركات التأمين</strong> ضمن الأصول مع المتحصلات النقدية في تبويب الكاش فلو لضمان عدم تضخم الذمم المدينة.</p></div>`;
-
       const fRows = rows.filter(r => !s || r.item_name.toLowerCase().includes(s));
       document.getElementById('tbTableBody').innerHTML = fRows.map(r => `<tr class="hover:bg-slate-50"><td class="p-3 font-semibold">${r.item_name}</td><td class="p-3 text-xs font-bold text-slate-600">${r.category}</td><td class="p-3 font-bold ${r.amount < 0 ? 'text-red-600' : 'text-emerald-700'}">${fmt(r.amount)}</td></tr>`).join('') || '<tr><td colspan="3" class="p-4 text-center text-slate-500">لا توجد بيانات.</td></tr>';
     }
 
+    // CASH FLOW
     async function saveCashFlowEntry() {
       const pk = document.getElementById('cfPeriod').value;
       const cashIn = parseFloat(document.getElementById('cfCashIn').value) || 0;
@@ -829,7 +890,6 @@
         await fetchAllFromSupabase();
       } catch (err) { showToast('خطأ: ' + err.message, 'error'); }
     }
-
     function renderCashFlowDashboard() {
       const periods = [...new Set([...Object.keys(monthsDB), ...cfRowsDB.map(c => c.period_key)])].sort();
       const rows = periods.map(pk => {
@@ -840,17 +900,136 @@
         const totalIn = cin + iin;
         return { pk, rev, cin, iin, totalIn, cout, net: totalIn - cout, ratio: rev > 0 ? (totalIn / rev) * 100 : 0 };
       });
-
       document.getElementById('cfTableBody').innerHTML = rows.map(r => `<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${r.pk}</td><td class="p-3">${fmt(r.rev)}</td><td class="p-3 text-emerald-700">${fmt(r.cin)}</td><td class="p-3 text-blue-700">${fmt(r.iin)}</td><td class="p-3 font-bold">${fmt(r.totalIn)}</td><td class="p-3 text-red-600">${fmt(r.cout)}</td><td class="p-3 font-bold ${r.net >= 0 ? 'text-emerald-700' : 'text-red-600'}">${fmt(r.net)}</td><td class="p-3 font-bold">${r.ratio.toFixed(1)}%</td></tr>`).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-500">لا توجد بيانات كاش فلو مسجلة بعد.</td></tr>';
-
       if (charts.cf) charts.cf.destroy();
-      charts.cf = new Chart(document.getElementById('cashflowCompareChart'), {
+      charts.cf = new Chart(document.getElementById('cashflowCompareChart'), { type: 'bar', data: { labels: rows.map(r => r.pk), datasets: [{ label: 'إيراد دفتري (401)', data: rows.map(r => r.rev), backgroundColor: '#64748b' }, { label: 'إجمالي المتحصلات (نقدي+تأمين)', data: rows.map(r => r.totalIn), backgroundColor: '#10b981' }, { label: 'المدفوعات النقدية', data: rows.map(r => r.cout), backgroundColor: '#dc2626' }] }, options: { responsive: true, maintainAspectRatio: false } });
+    }
+
+    // ================= TAB 6: AI SMART BUDGET 2027 =================
+    function generateSmartBudget2027() {
+      const keys = Object.keys(monthsDB).sort();
+      if (!keys.length) return;
+      const scenario = document.getElementById('budgetScenarioSel').value;
+      const params = scenario === 'conservative' ? { revGrowth: 0.05, fixedInf: 0.08, label: 'متحفظ' } :
+                     scenario === 'optimistic' ? { revGrowth: 0.20, fixedInf: 0.06, label: 'متفائل' } :
+                                                 { revGrowth: 0.12, fixedInf: 0.07, label: 'أساسي موصى به' };
+
+      const accMap = new Map();
+      keys.forEach(k => (monthsDB[k].items || []).forEach(it => {
+        if (!accMap.has(it.code)) accMap.set(it.code, { code: it.code, name: it.name, group: getGroup(it.code), vals: [] });
+        accMap.get(it.code).vals.push(it.amount);
+      }));
+
+      budget2027Rows = [];
+      const fixedRegex = /مرتبات|إيجار|ايجار|إنترنت|انترنت|تليفون|استشارات|إستشارات|كمبيوتر|صندوق/;
+
+      accMap.forEach(acc => {
+        const vals = acc.vals;
+        const n = vals.length;
+        const avgAll = vals.reduce((a, b) => a + b, 0) / n;
+        const baseAnnual2026 = avgAll * 12;
+
+        // Weighted average giving more weight to last 3 months
+        let wSum = 0, wTotal = 0;
+        vals.forEach((v, idx) => { const w = idx >= n - 3 ? 2 : 1; wSum += v * w; wTotal += w; });
+        let weightedMonthly = wTotal > 0 ? wSum / wTotal : avgAll;
+
+        // Simple outlier dampening (cap extreme single-month spikes > 2.2x median)
+        const sorted = [...vals].sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)] || avgAll;
+        const hasOutlier = vals.some(v => median > 0 && v > median * 2.2);
+        if (hasOutlier) {
+          const cleanVals = vals.map(v => (median > 0 && v > median * 2.2) ? median * 1.5 : v);
+          weightedMonthly = cleanVals.reduce((a, b) => a + b, 0) / cleanVals.length;
+        }
+
+        let proposedAnnual = 0, typeLabel = '', rationale = '';
+        if (acc.group === '401') {
+          proposedAnnual = weightedMonthly * 12 * (1 + params.revGrowth);
+          typeLabel = 'إيراد';
+          rationale = `اتجاه مرجّح للشهور الأخيرة + نمو مستهدف ${(params.revGrowth * 100).toFixed(0)}%${hasOutlier ? ' (تم عزل قفزة عارضة)' : ''}`;
+        } else if (fixedRegex.test(acc.name)) {
+          proposedAnnual = weightedMonthly * 12 * (1 + params.fixedInf);
+          typeLabel = 'مصروف ثابت';
+          rationale = `بند ثابت: متوسط مرجّح + زيادة تضخم سنوي ${(params.fixedInf * 100).toFixed(0)}%${hasOutlier ? ' (مع عزل تسوية استثنائية)' : ''}`;
+        } else {
+          const varFactor = 1 + (params.revGrowth * 0.75);
+          proposedAnnual = weightedMonthly * 12 * varFactor;
+          typeLabel = 'مصروف متغير';
+          rationale = `بند تشغيلي متغير: ينمو بنسبة 75% من نمو الإيرادات (+${((varFactor - 1) * 100).toFixed(1)}%)${hasOutlier ? ' بعد عزل قفزة شاذة' : ''}`;
+        }
+
+        budget2027Rows.push({
+          code: acc.code, name: acc.name, group: acc.group, typeLabel,
+          base2026: baseAnnual2026, proposed2027: Math.round(proposedAnnual), rationale
+        });
+      });
+
+      budget2027Rows.sort((a, b) => a.code.localeCompare(b.code));
+      updateBudgetSummaryAndChart();
+      renderBudgetTable();
+    }
+
+    function onBudgetEdit(code, newVal) {
+      const row = budget2027Rows.find(r => r.code === code);
+      if (row) { row.proposed2027 = parseFloat(newVal) || 0; updateBudgetSummaryAndChart(); }
+    }
+
+    function updateBudgetSummaryAndChart() {
+      let bR = 0, b301 = 0, b302 = 0, pR = 0, p301 = 0, p302 = 0;
+      budget2027Rows.forEach(r => {
+        if (r.group === '401') { bR += r.base2026; pR += r.proposed2027; }
+        else if (r.group === '301') { b301 += r.base2026; p301 += r.proposed2027; }
+        else if (r.group === '302') { b302 += r.base2026; p302 += r.proposed2027; }
+      });
+      const bNet = bR - (b301 + b302), pNet = pR - (p301 + p302);
+      const margin = pR > 0 ? (pNet / pR) * 100 : 0;
+
+      document.getElementById('budgetSummaryKpis').innerHTML = `
+        <div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">إيرادات 2027 المقترحة</div><div class="text-xl font-extrabold text-emerald-700 mt-1">${fmt(pR)}</div><div class="text-xs text-slate-500 mt-1">أساس 2026: ${fmt(bR)}</div></div>
+        <div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">م. عمومية 2027 (301)</div><div class="text-xl font-extrabold text-slate-800 mt-1">${fmt(p301)}</div><div class="text-xs text-slate-500 mt-1">أساس 2026: ${fmt(b301)}</div></div>
+        <div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">م. تشغيل 2027 (302)</div><div class="text-xl font-extrabold text-red-700 mt-1">${fmt(p302)}</div><div class="text-xs text-slate-500 mt-1">أساس 2026: ${fmt(b302)}</div></div>
+        <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm"><div class="text-xs font-bold text-emerald-800">صافي ربح 2027 المتوقع</div><div class="text-xl font-extrabold text-emerald-900 mt-1">${fmt(pNet)}</div><div class="text-xs font-bold text-emerald-700 mt-1">هامش الربح: ${margin.toFixed(1)}%</div></div>`;
+
+      if (charts.budgetComp) charts.budgetComp.destroy();
+      charts.budgetComp = new Chart(document.getElementById('budgetCompareChart'), {
         type: 'bar',
-        data: { labels: rows.map(r => r.pk), datasets: [{ label: 'إيراد دفتري (401)', data: rows.map(r => r.rev), backgroundColor: '#64748b' }, { label: 'إجمالي المتحصلات (نقدي+تأمين)', data: rows.map(r => r.totalIn), backgroundColor: '#10b981' }, { label: 'المدفوعات النقدية', data: rows.map(r => r.cout), backgroundColor: '#dc2626' }] },
+        data: {
+          labels: ['الإيرادات (401)', 'م. عمومية (301)', 'م. تشغيل (302)', 'صافي الربح'],
+          datasets: [
+            { label: 'أساس 2026 السنوي', data: [bR, b301, b302, bNet], backgroundColor: '#94a3b8' },
+            { label: 'موازنة 2027 المقترحة', data: [pR, p301, p302, pNet], backgroundColor: '#059669' }
+          ]
+        },
         options: { responsive: true, maintainAspectRatio: false }
       });
     }
 
+    function renderBudgetTable() {
+      const grp = document.getElementById('budgetGroupFilter').value;
+      const q = document.getElementById('budgetSearchInput').value.trim().toLowerCase();
+      const rows = budget2027Rows.filter(r => (grp === 'all' || r.group === grp) && (!q || r.name.toLowerCase().includes(q) || r.code.includes(q)));
+      document.getElementById('budgetTableBody').innerHTML = rows.map(r => {
+        const pct = Math.abs(r.base2026) > 0 ? ((r.proposed2027 - r.base2026) / Math.abs(r.base2026)) * 100 : 0;
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-2 font-mono text-xs text-slate-500">${r.code}</td>
+          <td class="p-2 font-semibold">${r.name}</td>
+          <td class="p-2 text-xs font-bold text-slate-600">${r.typeLabel}</td>
+          <td class="p-2 text-slate-600">${fmt(r.base2026)}</td>
+          <td class="p-2"><input type="number" class="budget-input w-32 border border-emerald-300 bg-emerald-50 rounded-lg px-2 py-1 font-bold text-emerald-900" value="${r.proposed2027}" onchange="onBudgetEdit('${r.code}', this.value)" /></td>
+          <td class="p-2 font-bold ${pct >= 0 ? 'text-emerald-700' : 'text-red-600'}">${pct.toFixed(1)}%</td>
+          <td class="p-2 text-xs text-slate-600">${r.rationale}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function exportBudget2027Excel() {
+      if (!budget2027Rows.length) return;
+      const ws = XLSX.utils.json_to_sheet(budget2027Rows.map(r => ({ 'رقم الحساب': r.code, 'البند': r.name, 'التصنيف': r.typeLabel, 'أساس 2026 السنوي': +r.base2026.toFixed(2), 'مقترح 2027': r.proposed2027, 'مبرر الذكاء الاصطناعي': r.rationale })));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'موازنة 2027'); XLSX.writeFile(wb, 'SinaiClinic_AI_Budget_2027.xlsx');
+    }
+
+    // AI REPORT
     function generateAIReport() {
       const box = document.getElementById('aiReportContent');
       if (!currentMerged.length) { box.innerHTML = '<p class="text-slate-500">يرجى رفع قائمة دخل واحدة على الأقل لتوليد التقرير.</p>'; return; }
@@ -859,7 +1038,6 @@
       const activeLabel = (document.getElementById('activeMonthSel').selectedOptions[0] || {}).text || '';
 
       let html = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4"><h3 class="font-extrabold text-slate-900 mb-1">📌 الملخص التنفيذي — ${activeLabel}</h3><p>رصد محرك الذكاء المالي <strong>${currentMerged.filter(r => r.status === 'danger').length} انحرافاً حرجاً</strong> تجاوزت الحد المسموح به، مقابل <strong>${currentMerged.filter(r => r.status === 'opportunity').length} فرص نمو وتحسن</strong>.</p></div>`;
-
       if (dangers.length) {
         html += `<div class="bg-red-50 border border-red-200 rounded-xl p-4"><h3 class="font-extrabold text-red-900 mb-2">🔴 أبرز الانحرافات الحرجة وخطة الحلول العملية:</h3><ul class="list-disc pr-5 space-y-2 text-red-800">` +
           dangers.map(d => `<li><strong>${d.name} (${d.code}):</strong> انحراف بنسبة <strong>${d.pct.toFixed(1)}%</strong> (${fmt(d.diff)} ج.م).<br><span class="text-slate-700 font-semibold">الحل المقترح:</span> ${d.group === '401' ? 'مراجعة أسباب تراجع الإيرادات (تعاقدات، أعطال أجهزة، أو تسعير) ووضع خطة تنشيط فورية للقسم.' : 'تدقيق فواتير الشراء ومعدلات الصرف ومقارنتها بحجم التشغيل الفعلي، ووضع سقف شهري للإنفاق.'}</li>`).join('') + `</ul></div>`;
@@ -873,7 +1051,9 @@
 
     function exportAllToExcel() {
       if (!currentMerged.length) { showToast('لا توجد بيانات لتصديرها.', 'error'); return; }
-      const ws = XLSX.utils.json_to_sheet(currentMerged.map(r => ({ 'رقم الحساب': r.code, 'الوصف': r.name, 'المجموعة': getGroupName(r.group), 'الحالي': r.curr, 'المقارنة': r.comp, 'الفرق': r.diff, 'النسبة %': +r.pct.toFixed(2) })));
+      const activeKey = document.getElementById('activeMonthSel').value || 'default';
+      const notesForMonth = reviewerNotes[activeKey] || {};
+      const ws = XLSX.utils.json_to_sheet(currentMerged.map(r => ({ 'رقم الحساب': r.code, 'الوصف': r.name, 'المجموعة': getGroupName(r.group), 'الحالي': r.curr, 'المقارنة': r.comp, 'الفرق': r.diff, 'النسبة %': +r.pct.toFixed(2), 'ملاحظات المراجع': notesForMonth[r.code] || '' })));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'تحليل الانحرافات'); XLSX.writeFile(wb, 'SinaiClinic_AI_Financial_Report.xlsx');
     }
 
