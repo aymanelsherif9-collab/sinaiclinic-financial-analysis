@@ -24,7 +24,7 @@
 </head>
 <body class="text-slate-800">
 
-  <!-- ================= LOGIN SCREEN ================= -->
+  <!-- LOGIN SCREEN -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
       <div class="text-center mb-6">
@@ -35,54 +35,48 @@
       <form onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label>
-          <input id="loginEmail" type="email" required placeholder="admin@sinaiclinic.com" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          <input id="loginEmail" type="email" required placeholder="admin@sinaiclinic.com" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div id="loginError" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5 text-center"></div>
-        <button id="loginBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">
-          تسجيل الدخول
-        </button>
+        <button id="loginBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">تسجيل الدخول</button>
       </form>
     </div>
   </div>
 
-  <!-- ================= MAIN APP ================= -->
+  <!-- MAIN APP -->
   <div id="appScreen" class="hidden">
-
-    <!-- Header -->
     <header class="bg-slate-900 text-white shadow-lg no-print">
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
         <div>
           <h1 class="text-2xl font-extrabold tracking-tight">النظام السحابي للتحليل المالي <span class="text-emerald-400">| سينا كلينك</span></h1>
-          <p class="text-slate-300 text-xs">متصل بقاعدة بيانات Supabase — قوائم الدخل (301/302/401) والميزانية والتدفقات</p>
+          <p class="text-slate-300 text-xs">متوافق تماماً مع تصدير دي إم إس العالمية (قوائم الدخل الشهرية + موازين المراجعة الربع سنوية)</p>
         </div>
         <div class="flex flex-wrap gap-2 items-center">
           <span id="userBadge" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg"></span>
-          <button onclick="exportAllToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">تصدير Excel</button>
-          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">طباعة</button>
-          <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">خروج</button>
+          <button onclick="exportAllToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">تصدير Excel</button>
+          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">طباعة</button>
+          <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">خروج</button>
         </div>
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
       <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap gap-2">
-        <button onclick="switchTab('tab-income', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 transition">1. الأداء الشهري والانحرافات</button>
-        <button onclick="switchTab('tab-upload', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">2. رفع الملفات وحفظها سحابياً</button>
-        <button onclick="switchTab('tab-budget', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">3. محاكي موازنة العام القادم</button>
+        <button onclick="switchTab('tab-income', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">1. الأداء الشهري والانحرافات</button>
+        <button onclick="switchTab('tab-trial', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">2. موازين المراجعة الربع سنوية</button>
+        <button onclick="switchTab('tab-upload', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">3. رفع الملفات (منفصل ومؤمّن)</button>
+        <button onclick="switchTab('tab-budget', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">4. محاكي موازنة العام القادم</button>
       </div>
     </nav>
 
     <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-      <!-- Global Status Message -->
       <div id="statusToast" class="hidden rounded-xl p-3 text-sm font-bold text-center shadow-sm"></div>
 
-      <!-- ================= TAB 1: MONTHLY DASHBOARD ================= -->
+      <!-- TAB 1: MONTHLY INCOME STATEMENT -->
       <div id="tab-income" class="tab-panel active space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 no-print">
           <div class="flex flex-wrap items-center gap-3">
@@ -102,19 +96,17 @@
               <input id="thresholdInput" type="number" value="10" min="1" max="100" class="w-20 text-center border border-amber-300 rounded-lg px-2 py-1.5 text-sm font-bold bg-amber-50" onchange="renderMonthlyDashboard()" />
             </div>
           </div>
-          <button onclick="fetchAllFromSupabase()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">تحديث البيانات من السحابة ↻</button>
+          <button onclick="fetchAllFromSupabase()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">تحديث البيانات ↻</button>
         </section>
 
-        <!-- Empty State -->
         <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
           <div class="text-4xl mb-2">📂</div>
           <h3 class="text-lg font-bold text-slate-700">لا توجد قوائم دخل محفوظة بعد</h3>
-          <p class="text-sm text-slate-500 mt-1">انتقل إلى تبويب <strong>"2. رفع الملفات وحفظها سحابياً"</strong> لرفع أول قائمة دخل شهرية.</p>
+          <p class="text-sm text-slate-500 mt-1">انتقل إلى تبويب <strong>"3. رفع الملفات"</strong> لرفع أول قائمة دخل شهرية.</p>
         </div>
 
         <div id="dashboardContent" class="space-y-6">
           <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="monthlyKpis"></section>
-
           <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
               <h3 class="text-base font-bold text-slate-800 mb-3">الاتجاه الشهري للإيرادات والمصروفات وصافي الربح</h3>
@@ -125,12 +117,10 @@
               <div class="relative h-72"><canvas id="varianceChart"></canvas></div>
             </div>
           </section>
-
           <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
             <h3 class="text-base font-bold text-slate-800 mb-3">التنبيهات والتوصيات الدورية للشهر المحدد</h3>
             <div id="monthlyAdvice" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
           </section>
-
           <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4 no-print">
               <h3 class="text-base font-bold text-slate-800">تفصيل بنود قائمة الدخل (301 / 302 / 401)</h3>
@@ -170,57 +160,99 @@
         </div>
       </div>
 
-      <!-- ================= TAB 2: CLOUD UPLOAD ================= -->
+      <!-- TAB 2: QUARTERLY TRIAL BALANCES -->
+      <div id="tab-trial" class="tab-panel space-y-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">أرصدة موازين المراجعة الربع سنوية (منفصلة تماماً عن قائمة الدخل)</h2>
+              <p class="text-xs text-slate-500">عرض الأرصدة النهائية (المدين - الدائن) للأصول والالتزامات وحقوق الملكية والمخازن والعملاء والموردين.</p>
+            </div>
+            <div class="flex gap-2">
+              <select id="tbQuarterSel" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold bg-slate-50" onchange="renderTrialBalanceTable()"></select>
+              <input id="tbSearchInput" type="text" placeholder="بحث في الحسابات..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm" oninput="renderTrialBalanceTable()" />
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                  <th class="p-3">رقم الحساب / البند</th>
+                  <th class="p-3">التصنيف</th>
+                  <th class="p-3">الرصيد الصافي (مدين + / دائن -)</th>
+                </tr>
+              </thead>
+              <tbody id="tbTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: SEPARATE UPLOAD PATHS -->
       <div id="tab-upload" class="tab-panel space-y-6">
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <h2 class="text-lg font-bold text-slate-800 mb-1">رفع قائمة دخل شهرية وحفظها في Supabase</h2>
-          <p class="text-xs text-slate-500 mb-5">يدعم الملفات الصادرة من نظام دي إم إس العالمية (Excel/CSV) ويقرأ أرقام الحسابات (301 / 302 / 401) والأقواس المحاسبية تلقائياً.</p>
+        <!-- Path 1: Income Statement -->
+        <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-200 p-6">
+          <h2 class="text-lg font-bold text-emerald-800 mb-1">أولاً: رفع قائمة دخل شهرية فقط (`.xls` / `.xlsx`)</h2>
+          <p class="text-xs text-slate-500 mb-4">يقرأ تلقائياً الأعمدة الرسمية لنظام دي إم إس: <strong>رقم الحساب (35)</strong>، <strong>الوصف (17)</strong>، و<strong>جزئى (11)</strong>.</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">رمز الشهر (YYYY-MM)</label>
-              <input id="uploadPeriodKey" type="month" value="2026-09" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+              <input id="uploadPeriodKey" type="month" value="2026-01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض (مثال: سبتمبر 2026)</label>
-              <input id="uploadPeriodLabel" type="text" placeholder="سبتمبر 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض</label>
+              <input id="uploadPeriodLabel" type="text" placeholder="يناير 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">ملف Excel / CSV</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ملف قائمة الدخل</label>
               <input id="uploadIncomeFile" type="file" accept=".xlsx,.xls,.csv" class="w-full text-sm border border-slate-300 rounded-xl p-1.5 bg-slate-50" />
             </div>
           </div>
           <div class="mt-4 flex justify-end">
-            <button id="saveCloudBtn" onclick="uploadAndSaveIncomeStatement()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition">
-              قراءة الملف وحفظه في السحابة ☁️
-            </button>
+            <button id="saveCloudBtn" onclick="uploadAndSaveIncomeStatement()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm">حفظ قائمة الدخل ☁️</button>
           </div>
         </section>
 
-        <!-- Saved Periods List -->
+        <!-- Path 2: Trial Balance -->
+        <section class="bg-white rounded-2xl shadow-sm border-2 border-blue-200 p-6">
+          <h2 class="text-lg font-bold text-blue-800 mb-1">ثانياً: رفع ميزان مراجعة ربع سنوي فقط (`.xls` / `.xlsx`)</h2>
+          <p class="text-xs text-slate-500 mb-4">يُحفظ في جدول مستقل تماماً (`balance_sheet_items`) ويقرأ: <strong>رقم الحساب (35)</strong>، <strong>الوصف (27)</strong>، <strong>مدين (3)</strong>، و<strong>دائن (0)</strong>.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">الربع المالي</label>
+              <select id="uploadTbQuarter" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50">
+                <option value="2026-Q1">الربع الأول 2026 (يناير - مارس)</option>
+                <option value="2026-Q2">الربع الثاني 2026 (أبريل - يونيو)</option>
+                <option value="2026-Q3">الربع الثالث 2026 (يوليو - سبتمبر)</option>
+                <option value="2026-Q4">الربع الرابع 2026 (أكتوبر - ديسمبر)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ملف ميزان المراجعة</label>
+              <input id="uploadTbFile" type="file" accept=".xlsx,.xls,.csv" class="w-full text-sm border border-slate-300 rounded-xl p-1.5 bg-slate-50" />
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button id="saveTbBtn" onclick="uploadAndSaveTrialBalance()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm">حفظ ميزان المراجعة ☁️</button>
+          </div>
+        </section>
+
+        <!-- Saved Periods -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <h3 class="text-base font-bold text-slate-800 mb-3">الفترات المحفوظة حالياً في قاعدة البيانات</h3>
+          <h3 class="text-base font-bold text-slate-800 mb-3">قوائم الدخل المحفوظة في السحابة</h3>
           <div id="savedPeriodsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
         </section>
       </div>
 
-      <!-- ================= TAB 3: BUDGET SIMULATOR ================= -->
+      <!-- TAB 4: BUDGET -->
       <div id="tab-budget" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl border p-6 shadow-sm card-print">
           <h3 class="text-lg font-bold text-slate-800 mb-1">محاكي موازنة العام القادم</h3>
-          <p class="text-xs text-slate-500 mb-4">يُحسب تلقائياً بناءً على متوسط جميع الشهور المحفوظة في Supabase مضروباً في 12 شهراً.</p>
+          <p class="text-xs text-slate-500 mb-4">يُحسب تلقائياً بناءً على متوسط جميع شهور قوائم الدخل المحفوظة مضروباً في 12 شهراً.</p>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-5 no-print">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">نمو الإيرادات (401) %</label>
-              <input id="simRevPct" type="number" value="15" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">تغير المصروفات العمومية (301) %</label>
-              <input id="simExp301Pct" type="number" value="5" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">تغير مصروفات التشغيل (302) %</label>
-              <input id="simExp302Pct" type="number" value="8" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" />
-            </div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">نمو الإيرادات (401) %</label><input id="simRevPct" type="number" value="15" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">تغير م. عمومية (301) %</label><input id="simExp301Pct" type="number" value="5" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">تغير م. تشغيل (302) %</label><input id="simExp302Pct" type="number" value="8" class="w-full border rounded-lg px-3 py-2 font-bold" oninput="renderBudgetSim()" /></div>
             <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-center flex flex-col justify-center">
               <div class="text-xs text-emerald-700 font-bold">هامش الربح المتوقع</div>
               <div id="simMargin" class="text-xl font-extrabold text-emerald-800">0%</div>
@@ -229,26 +261,34 @@
           <div id="budgetSimOutput" class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center"></div>
         </section>
       </div>
-
     </main>
   </div>
 
   <script>
-    // ================= SUPABASE CONFIG =================
     const SUPABASE_URL = 'https://zrufzybbgkmmfjesofnf.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpydWZ6eWJiZ2ttbWZqZXNvZm5mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NzUzMzUsImV4cCI6MjExMzI1MTMzNX0.d3arEmUuwqifGJ7YVRatQqSGMpFI2VK-DyZqVFKvSWc';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let monthsDB = {};
+    let tbRowsDB = [];
     let currentMerged = [];
     let charts = {};
 
     const fmt = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const parseNum = (v) => {
-      if (v === null || v === undefined || v === '') return 0;
-      if (typeof v === 'number') return Math.abs(v);
-      const n = parseFloat(String(v).replace(/,/g, '').replace(/\s/g, '').replace(/[()]/g, ''));
-      return isNaN(n) ? 0 : Math.abs(n);
+    const cleanCode = (v) => {
+      if (v === null || v === undefined || v === '') return '';
+      if (typeof v === 'number') return String(Math.round(v));
+      return String(v).trim().replace(/\.0+$/, '');
+    };
+    const parseSignedIncomeNum = (val, group) => {
+      if (val === null || val === undefined || val === '') return 0;
+      const s = String(val).trim().replace(/,/g, '').replace(/\s/g, '');
+      const isParen = s.startsWith('(') && s.endsWith(')');
+      const num = parseFloat(s.replace(/[()]/g, ''));
+      if (isNaN(num)) return 0;
+      // في نظام دي إم إس: الإيرادات (401) تأتي بين قوسين، أما فروق العملة المدينة فتأتي موجبة بدون قوسين
+      if (group === '401') return isParen ? Math.abs(num) : -Math.abs(num);
+      return Math.abs(num);
     };
     const getGroup = (c) => String(c).startsWith('301') ? '301' : String(c).startsWith('302') ? '302' : String(c).startsWith('401') ? '401' : 'other';
     const getGroupName = (g) => g === '301' ? 'م. عمومية' : g === '302' ? 'م. تشغيل' : g === '401' ? 'إيرادات' : 'أخرى';
@@ -258,7 +298,7 @@
       t.className = `rounded-xl p-3 text-sm font-bold text-center shadow-sm ${type === 'error' ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}`;
       t.textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 5000);
+      setTimeout(() => t.classList.add('hidden'), 6000);
     }
 
     function switchTab(id, btn) {
@@ -267,9 +307,9 @@
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
       if (id === 'tab-budget') renderBudgetSim();
+      if (id === 'tab-trial') renderTrialBalanceTable();
     }
 
-    // ================= AUTH =================
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
       if (session) {
@@ -285,35 +325,26 @@
 
     async function handleLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      const errBox = document.getElementById('loginError');
-      const btn = document.getElementById('loginBtn');
-      errBox.classList.add('hidden');
-      btn.textContent = 'جاري الدخول...';
-      btn.disabled = true;
-
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.textContent = 'تسجيل الدخول';
-      btn.disabled = false;
-
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('loginEmail').value.trim(),
+        password: document.getElementById('loginPassword').value
+      });
       if (error) {
-        errBox.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور.';
-        errBox.classList.remove('hidden');
-      } else {
-        checkSession();
-      }
+        const eb = document.getElementById('loginError');
+        eb.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور.';
+        eb.classList.remove('hidden');
+      } else checkSession();
     }
 
-    async function handleLogout() {
-      await sb.auth.signOut();
-      checkSession();
-    }
+    async function handleLogout() { await sb.auth.signOut(); checkSession(); }
 
-    // ================= SUPABASE DATA FETCH =================
     async function fetchAllFromSupabase() {
-      const { data: periods, error: pErr } = await sb.from('financial_periods').select('*').order('period_key', { ascending: true });
-      if (pErr) { showToast('خطأ في جلب الفترات: ' + pErr.message, 'error'); return; }
+      const { data: periods } = await sb.from('financial_periods').select('*').order('period_key', { ascending: true });
+      const { data: items } = await sb.from('income_statement_items').select('*');
+      const { data: tbData } = await sb.from('balance_sheet_items').select('*');
+
+      tbRowsDB = tbData || [];
+      populateTbQuarters();
 
       monthsDB = {};
       if (!periods || periods.length === 0) {
@@ -323,20 +354,11 @@
         return;
       }
 
-      const { data: items, error: iErr } = await sb.from('income_statement_items').select('*');
-      if (iErr) { showToast('خطأ في جلب البنود: ' + iErr.message, 'error'); return; }
-
-      periods.forEach(p => {
-        monthsDB[p.period_key] = { id: p.id, label: p.period_label, items: [] };
-      });
+      periods.forEach(p => { monthsDB[p.period_key] = { id: p.id, label: p.period_label, items: [] }; });
       (items || []).forEach(it => {
         const p = periods.find(x => x.id === it.period_id);
         if (p && monthsDB[p.period_key]) {
-          monthsDB[p.period_key].items.push({
-            code: it.account_code,
-            name: it.account_name,
-            amount: Number(it.amount)
-          });
+          monthsDB[p.period_key].items.push({ code: it.account_code, name: it.account_name, amount: Number(it.amount) });
         }
       });
 
@@ -349,39 +371,30 @@
 
     function renderSavedPeriodsList(periods) {
       const box = document.getElementById('savedPeriodsList');
-      if (!periods.length) {
-        box.innerHTML = '<p class="text-sm text-slate-500">لا توجد فترات محفوظة حتى الآن.</p>';
-        return;
-      }
+      if (!periods.length) { box.innerHTML = '<p class="text-sm text-slate-500">لا توجد فترات محفوظة حتى الآن.</p>'; return; }
       box.innerHTML = periods.map(p => `
         <div class="border border-slate-200 rounded-xl p-3 flex justify-between items-center bg-slate-50">
-          <div>
-            <div class="font-bold text-slate-800">${p.period_label}</div>
-            <div class="text-xs text-slate-500 font-mono">${p.period_key}</div>
-          </div>
+          <div><div class="font-bold text-slate-800">${p.period_label}</div><div class="text-xs text-slate-500 font-mono">${p.period_key}</div></div>
           <button onclick="deletePeriod('${p.id}', '${p.period_label}')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2.5 py-1 rounded-lg font-bold">حذف</button>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     async function deletePeriod(id, label) {
-      if (!confirm(`هل أنت متأكد من حذف بيانات "${label}" نهائياً من قاعدة البيانات؟`)) return;
-      const { error } = await sb.from('financial_periods').delete().eq('id', id);
-      if (error) showToast('خطأ في الحذف: ' + error.message, 'error');
-      else { showToast('تم حذف الفترة بنجاح.'); await fetchAllFromSupabase(); }
+      if (!confirm(`حذف "${label}"؟`)) return;
+      await sb.from('financial_periods').delete().eq('id', id);
+      showToast('تم الحذف بنجاح.');
+      await fetchAllFromSupabase();
     }
 
-    // ================= EXCEL UPLOAD TO SUPABASE =================
+    // ================= PATH 1: EXACT DMS INCOME STATEMENT PARSER =================
     async function uploadAndSaveIncomeStatement() {
       const periodKey = document.getElementById('uploadPeriodKey').value.trim();
       const periodLabel = document.getElementById('uploadPeriodLabel').value.trim() || periodKey;
       const file = document.getElementById('uploadIncomeFile').files[0];
-
-      if (!periodKey || !file) { showToast('يرجى تحديد الشهر واختيار ملف Excel أولاً.', 'error'); return; }
+      if (!periodKey || !file) { showToast('يرجى تحديد الشهر واختيار ملف قائمة الدخل.', 'error'); return; }
 
       const btn = document.getElementById('saveCloudBtn');
-      btn.disabled = true;
-      btn.textContent = 'جاري القراءة والحفظ...';
+      btn.disabled = true; btn.textContent = 'جاري القراءة والحفظ...';
 
       const reader = new FileReader();
       reader.onload = async (e) => {
@@ -392,56 +405,119 @@
           const seen = new Set();
 
           rows.forEach(r => {
-            let ci = r.findIndex(c => /^(301|302|401)\d{6,}$/.test(String(c).trim()));
-            if (ci !== -1) {
-              const code = String(r[ci]).trim();
-              if (seen.has(code)) return;
-              let name = '', amount = 0;
-              for (let j = 0; j < r.length; j++) {
-                if (j === ci) continue;
-                if (!name && typeof r[j] === 'string' && r[j].trim().length > 2 && !/^[\d,().-]+$/.test(r[j].trim())) name = r[j].trim();
-                else if (amount === 0) { const n = parseNum(r[j]); if (n > 0) amount = n; }
-              }
-              if (name && amount > 0) {
-                seen.add(code);
-                parsed.push({ account_code: code, account_name: name, account_group: getGroup(code), amount });
-              }
-            }
+            const code = cleanCode(r[35]);
+            if (!/^(301|302|401)\d{6,}$/.test(code) || seen.has(code)) return;
+            const name = String(r[17] || '').trim();
+            const rawAmount = r[11];
+            if (!name || rawAmount === '' || rawAmount === null || rawAmount === undefined) return;
+            const group = getGroup(code);
+            const amount = parseSignedIncomeNum(rawAmount, group);
+            if (amount === 0) return;
+            seen.add(code);
+            parsed.push({ account_code: code, account_name: name, account_group: group, amount });
           });
 
           if (parsed.length === 0) {
-            showToast('لم يتم العثور على بنود تبدأ بـ 301 أو 302 أو 401 في الملف.', 'error');
-            btn.disabled = false; btn.textContent = 'قراءة الملف وحفظه في السحابة ☁️';
+            showToast('لم يتم العثور على بنود قائمة دخل مطابقة (تأكد أن الملف هو قائمة الدخل وليس ميزان مراجعة).', 'error');
             return;
           }
 
-          // 1. Upsert period
           const { data: periodRow, error: pErr } = await sb
             .from('financial_periods')
             .upsert({ period_key: periodKey, period_label: periodLabel, period_type: 'monthly' }, { onConflict: 'period_key' })
-            .select()
-            .single();
+            .select().single();
           if (pErr) throw pErr;
 
-          // 2. Delete old items for this period to avoid stale entries
           await sb.from('income_statement_items').delete().eq('period_id', periodRow.id);
-
-          // 3. Insert new items
-          const payload = parsed.map(it => ({ ...it, period_id: periodRow.id }));
-          const { error: iErr } = await sb.from('income_statement_items').insert(payload);
+          const { error: iErr } = await sb.from('income_statement_items').insert(parsed.map(it => ({ ...it, period_id: periodRow.id })));
           if (iErr) throw iErr;
 
-          showToast(`تم حفظ "${periodLabel}" بنجاح (${parsed.length} بند) في Supabase ✅`);
+          showToast(`تم حفظ "${periodLabel}" بنجاح (${parsed.length} بند) بدقة تامة ✅`);
           document.getElementById('uploadIncomeFile').value = '';
           await fetchAllFromSupabase();
         } catch (err) {
-          showToast('حدث خطأ أثناء الحفظ: ' + err.message, 'error');
+          showToast('خطأ: ' + err.message, 'error');
         } finally {
-          btn.disabled = false;
-          btn.textContent = 'قراءة الملف وحفظه في السحابة ☁️';
+          btn.disabled = false; btn.textContent = 'حفظ قائمة الدخل ☁️';
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    // ================= PATH 2: EXACT DMS TRIAL BALANCE PARSER =================
+    async function uploadAndSaveTrialBalance() {
+      const quarterKey = document.getElementById('uploadTbQuarter').value;
+      const file = document.getElementById('uploadTbFile').files[0];
+      if (!file) { showToast('يرجى اختيار ملف ميزان المراجعة.', 'error'); return; }
+
+      const btn = document.getElementById('saveTbBtn');
+      btn.disabled = true; btn.textContent = 'جاري القراءة والحفظ...';
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          const parsed = [];
+          const seen = new Set();
+
+          rows.forEach(r => {
+            const code = cleanCode(r[35]);
+            if (!/^\d{6,}$/.test(code) || seen.has(code)) return;
+            const name = String(r[27] || '').trim();
+            if (!name) return;
+            const debit = parseFloat(String(r[3] || '0').replace(/,/g, '')) || 0;
+            const credit = parseFloat(String(r[0] || '0').replace(/,/g, '')) || 0;
+            const net = +(debit - credit).toFixed(2);
+            if (net === 0) return;
+
+            let category = 'other';
+            if (code.startsWith('1')) category = 'assets';
+            else if (code.startsWith('2')) category = 'liabilities_equity';
+            else if (code.startsWith('3')) category = 'expenses';
+            else if (code.startsWith('4')) category = 'revenues';
+
+            seen.add(code);
+            parsed.push({ period_key: quarterKey, category, item_name: `${code} - ${name}`, amount: net });
+          });
+
+          if (parsed.length === 0) {
+            showToast('لم يتم العثور على بنود في ميزان المراجعة.', 'error');
+            return;
+          }
+
+          await sb.from('balance_sheet_items').delete().eq('period_key', quarterKey);
+          const { error } = await sb.from('balance_sheet_items').insert(parsed);
+          if (error) throw error;
+
+          showToast(`تم حفظ ميزان المراجعة "${quarterKey}" بنجاح (${parsed.length} حساب) منفصلاً عن قوائم الدخل ✅`);
+          document.getElementById('uploadTbFile').value = '';
+          await fetchAllFromSupabase();
+        } catch (err) {
+          showToast('خطأ: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = 'حفظ ميزان المراجعة ☁️';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function populateTbQuarters() {
+      const sel = document.getElementById('tbQuarterSel');
+      const qs = [...new Set(tbRowsDB.map(x => x.period_key))].sort();
+      sel.innerHTML = qs.length ? qs.map(q => `<option value="${q}">${q}</option>`).join('') : '<option value="">لا توجد موازين مرفوعة</option>';
+    }
+
+    function renderTrialBalanceTable() {
+      const qk = document.getElementById('tbQuarterSel').value;
+      const s = document.getElementById('tbSearchInput').value.trim().toLowerCase();
+      const rows = tbRowsDB.filter(r => r.period_key === qk && (!s || r.item_name.toLowerCase().includes(s)));
+      document.getElementById('tbTableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-semibold">${r.item_name}</td>
+          <td class="p-3 text-xs font-bold text-slate-600">${r.category}</td>
+          <td class="p-3 font-bold ${r.amount < 0 ? 'text-red-600' : 'text-emerald-700'}">${fmt(r.amount)}</td>
+        </tr>`).join('') || '<tr><td colspan="3" class="p-4 text-center text-slate-500">لا توجد بيانات لهذا الربع.</td></tr>';
     }
 
     // ================= DASHBOARD RENDERING =================
@@ -484,14 +560,12 @@
       } else {
         const totalsByCode = new Map();
         keys.forEach(k => monthsDB[k].items.forEach(i => totalsByCode.set(i.code, (totalsByCode.get(i.code) || 0) + i.amount)));
-        totalsByCode.forEach((sum, code) => {
-          if (map.has(code)) map.get(code).comp = sum / keys.length;
-        });
+        totalsByCode.forEach((sum, code) => { if (map.has(code)) map.get(code).comp = sum / keys.length; });
       }
 
       currentMerged = Array.from(map.values()).map(r => {
         const diff = r.curr - r.comp;
-        const pct = r.comp > 0 ? (diff / r.comp) * 100 : (r.curr > 0 ? 100 : 0);
+        const pct = Math.abs(r.comp) > 0 ? (diff / Math.abs(r.comp)) * 100 : (r.curr !== 0 ? 100 : 0);
         const isOver = Math.abs(pct) >= threshold;
         let status = 'normal';
         if (isOver) status = r.group === '401' ? (diff < 0 ? 'danger' : 'opportunity') : (diff > 0 ? 'danger' : 'opportunity');
@@ -593,9 +667,7 @@
       const e1P = (parseFloat(document.getElementById('simExp301Pct').value) || 0) / 100;
       const e2P = (parseFloat(document.getElementById('simExp302Pct').value) || 0) / 100;
 
-      const yR = avgR * 12 * (1 + rP);
-      const y301 = avg301 * 12 * (1 + e1P);
-      const y302 = avg302 * 12 * (1 + e2P);
+      const yR = avgR * 12 * (1 + rP), y301 = avg301 * 12 * (1 + e1P), y302 = avg302 * 12 * (1 + e2P);
       const yNet = yR - (y301 + y302);
       document.getElementById('simMargin').textContent = `${(yR > 0 ? (yNet / yR) * 100 : 0).toFixed(1)}%`;
       document.getElementById('budgetSimOutput').innerHTML = `
