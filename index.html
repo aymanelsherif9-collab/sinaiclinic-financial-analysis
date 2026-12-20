@@ -124,7 +124,7 @@
 
           <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-print">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4 no-print">
-              <h3 class="text-base font-bold text-slate-800">تفصيل بنود قائمة الدخل (اضغط على أي بند لعرض تقرير انحرافه)</h3>
+              <h3 class="text-base font-bold text-slate-800">تفصيل بنود قائمة الدخل (301 / 302 / 401)</h3>
               <div class="flex flex-wrap gap-2">
                 <select id="groupFilter" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold" onchange="renderMonthlyTable()">
                   <option value="all">كل المجموعات</option>
@@ -208,24 +208,12 @@
       <div id="tab-cashflow" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-print">
           <h2 class="text-lg font-bold text-slate-800 mb-1">إدخال التدفقات النقدية الشهرية ومتحصلات شركات التأمين</h2>
-          <p class="text-xs text-slate-500 mb-4">يتم حفظ البيانات مباشرة في جدول `cash_flow_items` على Supabase لمقارنتها بإيرادات قائمة الدخل (`401`).</p>
+          <p class="text-xs text-slate-500 mb-4">يتم حفظ البيانات مباشرة في جدول cash_flow_items على Supabase لمقارنتها بإيرادات قائمة الدخل (401).</p>
           <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end no-print">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">الشهر</label>
-              <input id="cfPeriod" type="month" value="2026-09" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">الدخل النقدي (كاش)</label>
-              <input id="cfCashIn" type="number" step="0.01" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">متحصلات شركات التأمين</label>
-              <input id="cfInsuranceIn" type="number" step="0.01" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">المدفوعات النقدية</label>
-              <input id="cfCashOut" type="number" step="0.01" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
-            </div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">الشهر</label><input id="cfPeriod" type="month" value="2026-09" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">الدخل النقدي (كاش)</label><input id="cfCashIn" type="number" step="0.01" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">متحصلات شركات التأمين</label><input id="cfInsuranceIn" type="number" step="0.01" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">المدفوعات النقدية</label><input id="cfCashOut" type="number" step="0.01" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
             <button onclick="saveCashFlowEntry()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm">حفظ الكاش فلو</button>
           </div>
         </section>
@@ -274,8 +262,8 @@
       <!-- TAB 5: UPLOAD FILES -->
       <div id="tab-upload" class="tab-panel space-y-6">
         <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-200 p-6">
-          <h2 class="text-lg font-bold text-emerald-800 mb-1">أولاً: رفع قائمة دخل شهرية (قراءة ديناميكية شاملة لكل الشهور)</h2>
-          <p class="text-xs text-slate-500 mb-4">يكتشف تلقائياً عمود رقم الحساب (`301`/`302`/`401`) والوصف والمبلغ حتى لو اختلف ترتيب الأعمدة في أكتوبر أو نوفمبر.</p>
+          <h2 class="text-lg font-bold text-emerald-800 mb-1">أولاً: رفع قائمة دخل شهرية (قراءة دقيقة لعناوين الأعمدة)</h2>
+          <p class="text-xs text-slate-500 mb-4">يتعرف تلقائياً على عمود رقم الحساب (301/302/401) والوصف وعمود "جزئى" الحقيقي.</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div><label class="block text-xs font-bold text-slate-600 mb-1">رمز الشهر (YYYY-MM)</label><input id="uploadPeriodKey" type="month" value="2026-10" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض</label><input id="uploadPeriodLabel" type="text" placeholder="أكتوبر 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" /></div>
@@ -361,10 +349,26 @@
 
     async function handleLogin(e) {
       e.preventDefault();
-      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('loginEmail').value.trim(), password: document.getElementById('loginPassword').value });
-      if (error) { const eb = document.getElementById('loginError'); eb.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور.'; eb.classList.remove('hidden'); }
-      else checkSession();
+      const eb = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      eb.classList.add('hidden');
+      btn.disabled = true; btn.textContent = 'جاري الدخول...';
+      try {
+        const { error } = await sb.auth.signInWithPassword({
+          email: document.getElementById('loginEmail').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+        if (error) {
+          eb.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور.';
+          eb.classList.remove('hidden');
+        } else {
+          await checkSession();
+        }
+      } finally {
+        btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+      }
     }
+
     async function handleLogout() { await sb.auth.signOut(); checkSession(); }
 
     async function fetchAllFromSupabase() {
@@ -409,8 +413,7 @@
     }
     async function deletePeriod(id, label) { if (!confirm(`حذف "${label}"؟`)) return; await sb.from('financial_periods').delete().eq('id', id); showToast('تم الحذف بنجاح.'); await fetchAllFromSupabase(); }
 
-    // DYNAMIC INCOME STATEMENT PARSER (FIXES OCT & NOV)
-   // FIXED DYNAMIC INCOME STATEMENT PARSER (EXACT HEADER DETECTION)
+    // FIXED DYNAMIC INCOME STATEMENT PARSER (EXACT HEADER DETECTION)
     async function uploadAndSaveIncomeStatement() {
       const periodKey = document.getElementById('uploadPeriodKey').value.trim();
       const periodLabel = document.getElementById('uploadPeriodLabel').value.trim() || periodKey;
@@ -424,7 +427,6 @@
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
 
-          // 1. البحث عن صف العناوين لتحديد أعمدة (رقم الحساب، الوصف، جزئى) بدقة
           let headerRowIdx = -1, codeCol = -1, nameCol = -1, amountCol = -1;
           for (let rIdx = 0; rIdx < Math.min(35, rows.length); rIdx++) {
             const row = rows[rIdx];
@@ -434,7 +436,6 @@
               headerRowIdx = rIdx;
               codeCol = foundCode;
               nameCol = foundName;
-              // عمود جزئى الخاص بالبنود التفصيلية هو أقرب عمود "جزئى" إلى الوصف (الأكبر رقمياً)
               for (let cIdx = row.length - 1; cIdx >= 0; cIdx--) {
                 if (String(row[cIdx]).includes('جزئ')) { amountCol = cIdx; break; }
               }
@@ -447,7 +448,6 @@
 
           for (let rIdx = startRow; rIdx < rows.length; rIdx++) {
             const r = rows[rIdx];
-            // قراءة رقم الحساب من العمود المكتشف أو البحث عنه في الصف
             let code = codeCol !== -1 ? cleanCode(r[codeCol]) : '';
             let actualCodeIdx = codeCol;
             if (!/^(301|302|401)\d{6,}$/.test(code)) {
@@ -458,7 +458,6 @@
             }
             if (!/^(301|302|401)\d{6,}$/.test(code) || seen.has(code)) continue;
 
-            // قراءة الوصف
             let name = nameCol !== -1 ? String(r[nameCol] || '').trim() : '';
             if (!name || !/[\u0600-\u06FF]/.test(name)) {
               for (let i = 0; i < r.length; i++) {
@@ -472,11 +471,9 @@
             const group = getGroup(code);
             let amount = 0;
 
-            // قراءة المبلغ من عمود "جزئى" المكتشف مباشرة
             if (amountCol !== -1 && r[amountCol] !== '' && r[amountCol] !== null && r[amountCol] !== undefined) {
               amount = parseSignedNum(r[amountCol], group);
             } else {
-              // خطة احتياطية: البحث من اليسار (بعد عمود 0) عن أول قيمة مالية حقيقية
               for (let i = 1; i < actualCodeIdx; i++) {
                 const raw = r[i];
                 if (raw === '' || raw === null || raw === undefined) continue;
@@ -508,7 +505,6 @@
         finally { btn.disabled = false; btn.textContent = 'حفظ قائمة الدخل ☁️'; }
       };
       reader.readAsArrayBuffer(file);
-    }
     }
 
     async function uploadAndSaveTrialBalance() {
@@ -605,7 +601,6 @@
       document.getElementById('monthlyTableBody').innerHTML = rows.map(r => `<tr class="hover:bg-slate-50"><td class="p-3 font-mono text-xs text-slate-500">${r.code}</td><td class="p-3 font-semibold">${r.name}</td><td class="p-3 text-xs font-bold text-slate-600">${getGroupName(r.group)}</td><td class="p-3 font-bold">${fmt(r.curr)}</td><td class="p-3 text-slate-600">${fmt(r.comp)}</td><td class="p-3 font-semibold">${fmt(r.diff)}</td><td class="p-3 font-bold ${r.status === 'danger' ? 'text-red-600' : (r.status === 'opportunity' ? 'text-emerald-600' : '')}">${r.pct.toFixed(1)}%</td><td class="p-3">${r.status === 'danger' ? '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-bold">🔴 حرج</span>' : r.status === 'opportunity' ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-bold">🟢 إيجابي</span>' : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-bold">طبيعي</span>'}</td></tr>`).join('');
     }
 
-    // TRIAL BALANCE ANALYSIS
     function populateTbQuarters() {
       const sel = document.getElementById('tbQuarterSel');
       const qs = [...new Set(tbRowsDB.map(x => x.period_key))].sort();
@@ -621,7 +616,6 @@
         else if (r.category === 'expenses') exp += Number(r.amount);
         else if (r.category === 'revenues') rev += Math.abs(Number(r.amount));
       });
-      const workingCapital = assets - liabEq;
       document.getElementById('tbKpis').innerHTML = `
         <div class="bg-white rounded-2xl border p-4 shadow-sm card-print"><div class="text-xs font-bold text-slate-500">إجمالي الأصول (1)</div><div class="text-2xl font-extrabold text-slate-800 mt-1">${fmt(assets)}</div></div>
         <div class="bg-white rounded-2xl border p-4 shadow-sm card-print"><div class="text-xs font-bold text-slate-500">الالتزامات وحقوق الملكية (2)</div><div class="text-2xl font-extrabold text-slate-800 mt-1">${fmt(liabEq)}</div></div>
@@ -639,14 +633,12 @@
       document.getElementById('tbTableBody').innerHTML = fRows.map(r => `<tr class="hover:bg-slate-50"><td class="p-3 font-semibold">${r.item_name}</td><td class="p-3 text-xs font-bold text-slate-600">${r.category}</td><td class="p-3 font-bold ${r.amount < 0 ? 'text-red-600' : 'text-emerald-700'}">${fmt(r.amount)}</td></tr>`).join('') || '<tr><td colspan="3" class="p-4 text-center text-slate-500">لا توجد بيانات.</td></tr>';
     }
 
-    // CASH FLOW & INSURANCE COLLECTIONS
     async function saveCashFlowEntry() {
       const pk = document.getElementById('cfPeriod').value;
       const cashIn = parseFloat(document.getElementById('cfCashIn').value) || 0;
       const insIn = parseFloat(document.getElementById('cfInsuranceIn').value) || 0;
       const cashOut = parseFloat(document.getElementById('cfCashOut').value) || 0;
       if (!pk) { showToast('يرجى تحديد الشهر.', 'error'); return; }
-
       try {
         await sb.from('cash_flow_items').delete().eq('period_key', pk);
         await sb.from('cash_flow_items').insert([
@@ -680,7 +672,6 @@
       });
     }
 
-    // AI FINANCIAL ADVISOR REPORT
     function generateAIReport() {
       const box = document.getElementById('aiReportContent');
       if (!currentMerged.length) { box.innerHTML = '<p class="text-slate-500">يرجى رفع قائمة دخل واحدة على الأقل لتوليد التقرير.</p>'; return; }
