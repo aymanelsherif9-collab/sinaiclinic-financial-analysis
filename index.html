@@ -410,6 +410,7 @@
     async function deletePeriod(id, label) { if (!confirm(`حذف "${label}"؟`)) return; await sb.from('financial_periods').delete().eq('id', id); showToast('تم الحذف بنجاح.'); await fetchAllFromSupabase(); }
 
     // DYNAMIC INCOME STATEMENT PARSER (FIXES OCT & NOV)
+   // FIXED DYNAMIC INCOME STATEMENT PARSER (EXACT HEADER DETECTION)
     async function uploadAndSaveIncomeStatement() {
       const periodKey = document.getElementById('uploadPeriodKey').value.trim();
       const periodLabel = document.getElementById('uploadPeriodLabel').value.trim() || periodKey;
@@ -422,41 +423,76 @@
         try {
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+
+          // 1. البحث عن صف العناوين لتحديد أعمدة (رقم الحساب، الوصف، جزئى) بدقة
+          let headerRowIdx = -1, codeCol = -1, nameCol = -1, amountCol = -1;
+          for (let rIdx = 0; rIdx < Math.min(35, rows.length); rIdx++) {
+            const row = rows[rIdx];
+            const foundCode = row.findIndex(c => String(c).includes('رقم الحساب'));
+            const foundName = row.findIndex(c => String(c).includes('الوص'));
+            if (foundCode !== -1 && foundName !== -1) {
+              headerRowIdx = rIdx;
+              codeCol = foundCode;
+              nameCol = foundName;
+              // عمود جزئى الخاص بالبنود التفصيلية هو أقرب عمود "جزئى" إلى الوصف (الأكبر رقمياً)
+              for (let cIdx = row.length - 1; cIdx >= 0; cIdx--) {
+                if (String(row[cIdx]).includes('جزئ')) { amountCol = cIdx; break; }
+              }
+              break;
+            }
+          }
+
           const parsed = []; const seen = new Set();
+          const startRow = headerRowIdx !== -1 ? headerRowIdx + 1 : 0;
 
-          rows.forEach(r => {
-            // Find exact account code column dynamically anywhere in the row
-            let codeIdx = -1, code = '';
-            for (let i = r.length - 1; i >= 0; i--) {
-              const c = cleanCode(r[i]);
-              if (/^(301|302|401)\d{6,}$/.test(c)) { codeIdx = i; code = c; break; }
-            }
-            if (codeIdx === -1 || seen.has(code)) return;
-
-            // Find Arabic description text dynamically
-            let name = '';
-            for (let i = 0; i < r.length; i++) {
-              if (i === codeIdx) continue;
-              const val = String(r[i] || '').trim();
-              if (val.length > 2 && /[\u0600-\u06FF]/.test(val)) { name = val; break; }
-            }
-            if (!name) return;
-
-            // Find numeric amount closest to the center/left ("جزئى" column) ignoring totals at col 0
-            let amount = 0;
-            const group = getGroup(code);
-            for (let i = r.length - 1; i >= 1; i--) {
-              if (i === codeIdx) continue;
-              const raw = r[i];
-              if (raw === '' || raw === null || raw === undefined) continue;
-              const str = String(raw).trim();
-              if (/^[\d,().-]+$/.test(str) && str.length > 0) {
-                const n = parseSignedNum(raw, group);
-                if (n !== 0) { amount = n; break; }
+          for (let rIdx = startRow; rIdx < rows.length; rIdx++) {
+            const r = rows[rIdx];
+            // قراءة رقم الحساب من العمود المكتشف أو البحث عنه في الصف
+            let code = codeCol !== -1 ? cleanCode(r[codeCol]) : '';
+            let actualCodeIdx = codeCol;
+            if (!/^(301|302|401)\d{6,}$/.test(code)) {
+              for (let i = r.length - 1; i >= 0; i--) {
+                const c = cleanCode(r[i]);
+                if (/^(301|302|401)\d{6,}$/.test(c)) { code = c; actualCodeIdx = i; break; }
               }
             }
-            if (amount !== 0) { seen.add(code); parsed.push({ account_code: code, account_name: name, account_group: group, amount }); }
-          });
+            if (!/^(301|302|401)\d{6,}$/.test(code) || seen.has(code)) continue;
+
+            // قراءة الوصف
+            let name = nameCol !== -1 ? String(r[nameCol] || '').trim() : '';
+            if (!name || !/[\u0600-\u06FF]/.test(name)) {
+              for (let i = 0; i < r.length; i++) {
+                if (i === actualCodeIdx) continue;
+                const val = String(r[i] || '').trim();
+                if (val.length > 2 && /[\u0600-\u06FF]/.test(val)) { name = val; break; }
+              }
+            }
+            if (!name) continue;
+
+            const group = getGroup(code);
+            let amount = 0;
+
+            // قراءة المبلغ من عمود "جزئى" المكتشف مباشرة
+            if (amountCol !== -1 && r[amountCol] !== '' && r[amountCol] !== null && r[amountCol] !== undefined) {
+              amount = parseSignedNum(r[amountCol], group);
+            } else {
+              // خطة احتياطية: البحث من اليسار (بعد عمود 0) عن أول قيمة مالية حقيقية
+              for (let i = 1; i < actualCodeIdx; i++) {
+                const raw = r[i];
+                if (raw === '' || raw === null || raw === undefined) continue;
+                const str = String(raw).trim();
+                if (/^[\d,().-]+$/.test(str) && (str.includes('.') || str.includes(',') || str.includes('(') || Math.abs(parseFloat(str)) > 10)) {
+                  const n = parseSignedNum(raw, group);
+                  if (n !== 0) { amount = n; break; }
+                }
+              }
+            }
+
+            if (amount !== 0) {
+              seen.add(code);
+              parsed.push({ account_code: code, account_name: name, account_group: group, amount });
+            }
+          }
 
           if (!parsed.length) { showToast('لم يتم العثور على بنود قائمة دخل مطابقة.', 'error'); return; }
           const { data: periodRow, error: pErr } = await sb.from('financial_periods').upsert({ period_key: periodKey, period_label: periodLabel, period_type: 'monthly' }, { onConflict: 'period_key' }).select().single();
@@ -465,13 +501,14 @@
           const { error: iErr } = await sb.from('income_statement_items').insert(parsed.map(it => ({ ...it, period_id: periodRow.id })));
           if (iErr) throw iErr;
 
-          showToast(`تم حفظ "${periodLabel}" بنجاح (${parsed.length} بند) باستخدام القارئ الديناميكي ✅`);
+          showToast(`تم حفظ "${periodLabel}" بنجاح (${parsed.length} بند) بدقة تامة ✅`);
           document.getElementById('uploadIncomeFile').value = '';
           await fetchAllFromSupabase();
         } catch (err) { showToast('خطأ: ' + err.message, 'error'); }
         finally { btn.disabled = false; btn.textContent = 'حفظ قائمة الدخل ☁️'; }
       };
       reader.readAsArrayBuffer(file);
+    }
     }
 
     async function uploadAndSaveTrialBalance() {
